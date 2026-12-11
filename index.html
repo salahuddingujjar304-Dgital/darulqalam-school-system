@@ -1,0 +1,2745 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dar-Ul-Qalam School & Academy — School Management System</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- SheetJS for Excel Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF & AutoTable for PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <!-- Firebase Compat SDKs for Optional Real-Time Cloud Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#1e3a8a',
+              blueLight: '#2563eb',
+              blueDark: '#172554',
+              orange: '#f97316',
+              orangeDark: '#ea580c',
+              orangeLight: '#ffedd5'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --dq-blue: #1e3a8a;
+      --dq-blue-light: #2563eb;
+      --dq-orange: #f97316;
+      --dq-white: #ffffff;
+    }
+    body { font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif; background: #f1f5f9; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    }
+    .nav-item:not(.active):hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    /* Print Styles */
+    #print-area { display: none; }
+    @media print {
+      body > *:not(#print-area) { display: none !important; }
+      #print-area {
+        display: block !important;
+        width: 100%;
+        background: #fff;
+        color: #000;
+        padding: 12px;
+      }
+      @page { margin: 12mm; size: auto; }
+      .no-print { display: none !important; }
+      table { page-break-inside: auto; border-collapse: collapse; width: 100%; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-blueDark via-brand-blue to-blue-700 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-white/20">
+      <div class="bg-gradient-to-r from-brand-blue to-brand-blueLight px-6 py-6 text-center text-white relative">
+        <div class="flex flex-col items-center">
+          <div class="w-20 h-20 rounded-full bg-white p-1.5 shadow-lg mb-3 flex items-center justify-center overflow-hidden border-2 border-brand-orange">
+            <img class="school-logo-img w-full h-full object-contain rounded-full" alt="Dar-Ul-Qalam Logo" />
+          </div>
+          <h1 class="text-xl font-bold tracking-wide">Dar-Ul-Qalam School & Academy</h1>
+          <p class="text-xs text-orange-200 mt-1 font-medium uppercase tracking-wider">School Management Portal</p>
+        </div>
+        <div class="h-1 w-24 bg-brand-orange mx-auto mt-3 rounded-full"></div>
+      </div>
+
+      <form id="login-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email / Username</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-3 top-3 text-slate-400 text-sm"></i>
+            <input type="text" id="login-email" required placeholder="admin@darulqalam.edu.pk"
+              class="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-orange focus:border-brand-orange outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400 text-sm"></i>
+            <input type="password" id="login-password" required placeholder="••••••••"
+              class="w-full pl-9 pr-10 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-orange focus:border-brand-orange outline-none" />
+            <button type="button" onclick="togglePasswordVis('login-password')" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+              <i class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+
+        <button type="submit"
+          class="w-full bg-brand-orange hover:bg-brand-orangeDark text-white font-semibold py-2.5 rounded-lg shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to System
+        </button>
+
+        <!-- Quick Role Access Helper -->
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-[11px] text-slate-500 font-semibold uppercase mb-2 text-center">Quick Access (Demo Credentials)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="fillLogin('admin@darulqalam.edu.pk','Admin@123')"
+              class="text-xs py-1.5 px-2 bg-blue-50 text-brand-blue hover:bg-blue-100 rounded-md font-medium border border-blue-200">Admin</button>
+            <button type="button" onclick="fillLogin('teacher@darulqalam.edu.pk','Teacher@123')"
+              class="text-xs py-1.5 px-2 bg-orange-50 text-brand-orangeDark hover:bg-orange-100 rounded-md font-medium border border-orange-200">Teacher</button>
+            <button type="button" onclick="fillLogin('accounts@darulqalam.edu.pk','Accounts@123')"
+              class="text-xs py-1.5 px-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-md font-medium border border-emerald-200">Accounts</button>
+          </div>
+        </div>
+
+        <!-- Upload Custom Logo directly from login if desired -->
+        <div class="text-center pt-1">
+          <label class="inline-flex items-center gap-1.5 text-xs text-brand-blue hover:text-brand-orange cursor-pointer font-medium">
+            <i class="fa-solid fa-image"></i> Upload Custom School Logo
+            <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+          </label>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-slate-100">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-gradient-to-b from-brand-blueDark via-brand-blue to-blue-900 text-slate-200 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+      <!-- Sidebar School Branding -->
+      <div class="p-4 border-b border-white/10 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-white p-1 shrink-0 border-2 border-brand-orange overflow-hidden flex items-center justify-center">
+          <img class="school-logo-img w-full h-full object-contain rounded-full" alt="Logo" />
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold text-white leading-tight truncate">Dar-Ul-Qalam</h2>
+          <p class="text-[11px] text-orange-300 font-medium truncate">School & Academy</p>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden ml-auto text-slate-300 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Current Role Badge -->
+      <div class="px-4 py-2.5 bg-black/20 border-b border-white/10 flex items-center justify-between text-xs">
+        <span class="text-slate-300">Role:</span>
+        <span id="sidebar-role-badge" class="px-2 py-0.5 rounded-full bg-brand-orange text-white font-semibold uppercase text-[10px]">Admin</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+        <button data-view="dashboard" onclick="navigate('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-gauge-high w-5 text-center"></i> <span>Dashboard</span>
+        </button>
+        <button data-view="students" onclick="navigate('students')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-user-graduate w-5 text-center"></i> <span>Students</span>
+        </button>
+        <button data-view="fees" onclick="navigate('fees')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-sack-dollar w-5 text-center"></i> <span>Fee & Accounts</span>
+        </button>
+        <button data-view="attendance" onclick="navigate('attendance')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-clipboard-user w-5 text-center"></i> <span>Student Attendance</span>
+        </button>
+        <button data-view="long-term-absence" onclick="navigate('long-term-absence')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-triangle-exclamation w-5 text-center"></i> <span>Long-Term Absences</span></span>
+          <span id="nav-lta-badge" class="hidden bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button data-view="teachers" onclick="navigate('teachers')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-chalkboard-user w-5 text-center"></i> <span>Teachers & Staff</span>
+        </button>
+        <button data-view="teacher-attendance" onclick="navigate('teacher-attendance')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-user-clock w-5 text-center"></i> <span>Teacher Attendance</span>
+        </button>
+        <button data-view="reports" onclick="navigate('reports')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i> <span>Reports & Analytics</span>
+        </button>
+        <button data-view="settings" onclick="navigate('settings')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
+          <i class="fa-solid fa-gear w-5 text-center"></i> <span>Settings & Cloud DB</span>
+        </button>
+      </nav>
+
+      <!-- Sync Indicator Footer -->
+      <div class="p-3 border-t border-white/10 text-xs bg-black/20">
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-1.5">
+            <span id="db-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="db-sync-label" class="text-slate-300">Local DB Active</span>
+          </span>
+          <button onclick="downloadBackup()" title="Quick Backup" class="text-orange-300 hover:text-white">
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER BAR (Logo Visible on Every Page) -->
+      <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img class="school-logo-img w-9 h-9 rounded-full object-contain border border-brand-orange bg-white p-0.5 shrink-0" alt="Dar-Ul-Qalam Logo" />
+            <div class="min-w-0">
+              <h1 class="text-sm sm:text-base font-bold text-brand-blue truncate">Dar-Ul-Qalam School & Academy</h1>
+              <p id="page-subtitle" class="text-[11px] text-slate-500 hidden sm:block truncate">Dashboard Overview</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Student Search -->
+        <div class="relative flex-1 max-w-xs hidden md:block">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input id="global-search-input" type="text" oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)"
+            placeholder="Search student by name, ID, roll#..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 border border-slate-200 rounded-full focus:bg-white focus:ring-2 focus:ring-brand-orange outline-none" />
+          <div id="global-search-results" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-72 overflow-y-auto z-50"></div>
+        </div>
+
+        <!-- Right Controls: Notifications & User -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Notifications -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="relative p-2 rounded-full hover:bg-slate-100 text-slate-600">
+              <i class="fa-solid fa-bell text-base"></i>
+              <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 bg-brand-orange text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+              <div class="px-4 py-2.5 bg-brand-blue text-white flex justify-between items-center text-xs font-semibold">
+                <span><i class="fa-solid fa-bell mr-1.5"></i>Alerts & Notifications</span>
+                <button onclick="toggleNotifications(false)" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- User Profile & Logout -->
+          <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div class="text-right hidden sm:block">
+              <div id="header-user-name" class="text-xs font-bold text-slate-700">Administrator</div>
+              <div id="header-user-role" class="text-[10px] text-brand-orange font-semibold uppercase">Admin</div>
+            </div>
+            <button onclick="logout()" title="Logout" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-power-off"></i> <span class="hidden sm:inline">Logout</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Global Search -->
+      <div class="md:hidden bg-white px-4 py-2 border-b border-slate-200 relative">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input type="text" oninput="handleGlobalSearch(this.value, true)" placeholder="Global student search..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 border border-slate-200 rounded-full focus:bg-white focus:ring-2 focus:ring-brand-orange outline-none" />
+        </div>
+        <div id="global-search-results-mobile" class="hidden absolute left-4 right-4 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-64 overflow-y-auto z-50"></div>
+      </div>
+
+      <!-- MAIN DYNAMIC VIEWPORT -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 space-y-6">
+
+        <!-- ==================== 1. DASHBOARD VIEW ==================== -->
+        <div id="view-dashboard" class="space-y-6">
+          <!-- 10 KPI Cards -->
+          <div id="dashboard-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-brand-blue"><i class="fa-solid fa-chart-column text-brand-orange mr-1.5"></i>Class-Wise Fee Collection vs Pending (Current Month)</h3>
+              </div>
+              <div class="h-64"><canvas id="chart-fee-classes"></canvas></div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-brand-blue"><i class="fa-solid fa-chart-pie text-brand-orange mr-1.5"></i>Today's Student Attendance</h3>
+              </div>
+              <div class="h-64 flex items-center justify-center"><canvas id="chart-attendance-today"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Tables Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Long-Term Absence Watchlist -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-orange-50/60">
+                <h3 class="text-sm font-bold text-brand-blue"><i class="fa-solid fa-user-injured text-red-500 mr-1.5"></i>Long-Term Absence Alerts</h3>
+                <button onclick="navigate('long-term-absence')" class="text-xs font-semibold text-brand-orange hover:underline">View All</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-slate-600 uppercase">
+                    <tr><th class="p-2.5">Student</th><th class="p-2.5">Class</th><th class="p-2.5">Consecutive</th><th class="p-2.5">Contact</th></tr>
+                  </thead>
+                  <tbody id="dash-lta-table" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Recent Fee Payments & Unpaid Summary -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-blue-50/60">
+                <h3 class="text-sm font-bold text-brand-blue"><i class="fa-solid fa-receipt text-brand-orange mr-1.5"></i>Recent Fee Collections</h3>
+                <button onclick="navigate('fees')" class="text-xs font-semibold text-brand-blue hover:underline">Manage Fees</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-slate-600 uppercase">
+                    <tr><th class="p-2.5">Receipt</th><th class="p-2.5">Student</th><th class="p-2.5">Month</th><th class="p-2.5">Amount</th><th class="p-2.5">Date</th></tr>
+                  </thead>
+                  <tbody id="dash-fees-table" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 2. STUDENTS VIEW ==================== -->
+        <div id="view-students" class="hidden space-y-4">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-blue">Student Registration & Directory</h2>
+              <p class="text-xs text-slate-500">Manage student profiles, admissions, parent contacts, and printable records</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="printStudentList()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Print List
+              </button>
+              <button id="btn-add-student" onclick="openStudentModal()" class="px-4 py-2 rounded-lg bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> New Student Admission
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="stu-search" type="text" oninput="renderStudents()" placeholder="Search name, ID, father, phone..."
+              class="px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-brand-orange outline-none" />
+            <select id="stu-filter-class" onchange="renderStudents()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none"></select>
+            <select id="stu-filter-section" onchange="renderStudents()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none">
+              <option value="">All Sections</option><option value="A">Section A</option><option value="B">Section B</option><option value="C">Section C</option>
+            </select>
+            <select id="stu-filter-status" onchange="renderStudents()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none">
+              <option value="">All Statuses</option><option value="Active">Active</option><option value="Inactive">Inactive</option><option value="Withdrawn">Withdrawn</option>
+            </select>
+          </div>
+
+          <!-- Students Table -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-brand-blue text-white uppercase">
+                  <tr>
+                    <th class="p-3">Student</th>
+                    <th class="p-3">Adm # / Roll</th>
+                    <th class="p-3">Father's Name</th>
+                    <th class="p-3">Class / Sec</th>
+                    <th class="p-3">Parent Contact</th>
+                    <th class="p-3">Monthly Fee</th>
+                    <th class="p-3">Status</th>
+                    <th class="p-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="students-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 3. FEE MANAGEMENT & ACCOUNTS VIEW ==================== -->
+        <div id="view-fees" class="hidden space-y-4">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-blue">Fee Management & Accounts</h2>
+              <p class="text-xs text-slate-500">Monthly fee collection, discounts/scholarships, receipts, and financial reports</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openFeePaymentModal()" class="px-4 py-2 rounded-lg bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-money-bill-wave"></i> Record Fee Payment
+              </button>
+              <button onclick="openDiscountModal()" class="px-3 py-2 rounded-lg bg-brand-blue hover:bg-brand-blueLight text-white text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-percent"></i> Discounts / Scholarships
+              </button>
+            </div>
+          </div>
+
+          <!-- Fee KPI Cards -->
+          <div id="fee-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+          <!-- Sub-tabs: Fee Ledger vs 6 Separate Fee Reports -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-2 flex flex-wrap gap-1.5 text-xs">
+            <button onclick="switchFeeTab('ledger')" data-feetab="ledger" class="fee-tab-btn px-3 py-1.5 rounded-lg font-semibold bg-brand-blue text-white">Fee Ledger & Status</button>
+            <button onclick="switchFeeTab('rep-received')" data-feetab="rep-received" class="fee-tab-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100">1. Total Fees Received</button>
+            <button onclick="switchFeeTab('rep-pending')" data-feetab="rep-pending" class="fee-tab-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100">2. Total Pending Fees</button>
+            <button onclick="switchFeeTab('rep-discounts')" data-feetab="rep-discounts" class="fee-tab-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100">3. Total Discounted Fees</button>
+            <button onclick="switchFeeTab('rep-unpaid')" data-feetab="rep-unpaid" class="fee-tab-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100">4. Students with Unpaid Fees</button>
+            <button onclick="switchFeeTab('rep-monthly')" data-feetab="rep-monthly" class="fee-tab-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100">5. Monthly Income Report</button>
+            <button onclick="switchFeeTab('rep-classwise')" data-feetab="rep-classwise" class="fee-tab-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100">6. Class-Wise Collection</button>
+          </div>
+
+          <!-- Fee Filters -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="fee-search" type="text" oninput="renderFeesView()" placeholder="Search student name or Adm#..."
+              class="px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-orange" />
+            <select id="fee-filter-class" onchange="renderFeesView()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none"></select>
+            <input id="fee-filter-month" type="month" onchange="renderFeesView()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none" />
+            <select id="fee-filter-status" onchange="renderFeesView()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none">
+              <option value="">All Fee Statuses</option>
+              <option value="Paid">Paid</option>
+              <option value="Partial">Partially Paid</option>
+              <option value="Unpaid">Unpaid</option>
+            </select>
+          </div>
+
+          <!-- Fee Content Container -->
+          <div id="fee-tab-content" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"></div>
+        </div>
+
+        <!-- ==================== 4. STUDENT ATTENDANCE VIEW ==================== -->
+        <div id="view-attendance" class="hidden space-y-4">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-blue">Daily Student Attendance</h2>
+              <p class="text-xs text-slate-500">Mark class-wise student attendance (Present, Absent, Late, Leave)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="markAllStudents('Present')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                <i class="fa-solid fa-check-double mr-1"></i> Mark All Present
+              </button>
+              <button onclick="saveStudentAttendance()" class="px-4 py-2 rounded-lg bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-semibold shadow-sm">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Save Attendance
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Attendance Date</label>
+              <input id="att-date" type="date" onchange="renderStudentAttendance()" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Class</label>
+              <select id="att-class" onchange="renderStudentAttendance()" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Section</label>
+              <select id="att-section" onchange="renderStudentAttendance()" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none">
+                <option value="">All Sections</option><option value="A">Section A</option><option value="B">Section B</option><option value="C">Section C</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live Stats Strip -->
+          <div id="att-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+          <!-- Attendance Table -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-brand-blue text-white uppercase">
+                  <tr>
+                    <th class="p-3">Roll #</th>
+                    <th class="p-3">Student Name</th>
+                    <th class="p-3">Father's Name</th>
+                    <th class="p-3">Class</th>
+                    <th class="p-3 text-center">Status</th>
+                    <th class="p-3">History</th>
+                  </tr>
+                </thead>
+                <tbody id="att-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 5. LONG-TERM ABSENCE MONITORING VIEW ==================== -->
+        <div id="view-long-term-absence" class="hidden space-y-4">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-blue"><i class="fa-solid fa-triangle-exclamation text-red-500 mr-2"></i>Long-Term Absence Monitoring</h2>
+              <p class="text-xs text-slate-500">Identify 3-day, 7-day, 15+ day consecutive absences and frequent absentees for parent follow-up</p>
+            </div>
+            <button onclick="exportCurrentLTAReport()" class="px-3 py-2 rounded-lg bg-brand-blue text-white text-xs font-semibold">
+              <i class="fa-solid fa-print mr-1"></i> Print Absence List
+            </button>
+          </div>
+
+          <!-- Category Filter Cards -->
+          <div id="lta-category-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+          <!-- Table -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-brand-blue text-white uppercase">
+                  <tr>
+                    <th class="p-3">Student</th>
+                    <th class="p-3">Father's Name</th>
+                    <th class="p-3">Class</th>
+                    <th class="p-3">Parent Contact</th>
+                    <th class="p-3">Last Attendance</th>
+                    <th class="p-3">Absent Days</th>
+                    <th class="p-3">Alert Level</th>
+                    <th class="p-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="lta-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 6. TEACHERS & STAFF VIEW ==================== -->
+        <div id="view-teachers" class="hidden space-y-4">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-blue">Teacher & Staff Management</h2>
+              <p class="text-xs text-slate-500">Manage faculty profiles, assigned classes, subjects, and monthly salaries</p>
+            </div>
+            <button onclick="openTeacherModal()" class="px-4 py-2 rounded-lg bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-semibold shadow-sm">
+              <i class="fa-solid fa-plus mr-1"></i> Add Teacher / Staff
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 flex flex-wrap gap-3">
+            <input id="tch-search" type="text" oninput="renderTeachers()" placeholder="Search teacher name, subject, phone..."
+              class="flex-1 min-w-[200px] px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-orange" />
+            <select id="tch-filter-status" onchange="renderTeachers()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none">
+              <option value="">All Statuses</option><option value="Active">Active</option><option value="On Leave">On Leave</option><option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-brand-blue text-white uppercase">
+                  <tr>
+                    <th class="p-3">Teacher</th>
+                    <th class="p-3">Father's Name</th>
+                    <th class="p-3">Contact / Email</th>
+                    <th class="p-3">Subject & Classes</th>
+                    <th class="p-3">Joining Date</th>
+                    <th class="p-3">Salary</th>
+                    <th class="p-3">Status</th>
+                    <th class="p-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="teachers-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 7. TEACHER ATTENDANCE VIEW ==================== -->
+        <div id="view-teacher-attendance" class="hidden space-y-4">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-blue">Teacher Attendance System</h2>
+              <p class="text-xs text-slate-500">Track daily teacher attendance, check-in / check-out times, and monthly records</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="markAllTeachersPresent()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                <i class="fa-solid fa-check-double mr-1"></i> Mark All Present
+              </button>
+              <button onclick="saveTeacherAttendance()" class="px-4 py-2 rounded-lg bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-semibold shadow-sm">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Save Teacher Attendance
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Attendance Date</label>
+              <input id="tatt-date" type="date" onchange="renderTeacherAttendance()" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none" />
+            </div>
+            <div id="tatt-summary" class="sm:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-brand-blue text-white uppercase">
+                  <tr>
+                    <th class="p-3">Teacher</th>
+                    <th class="p-3">Subject</th>
+                    <th class="p-3 text-center">Status</th>
+                    <th class="p-3">Check-In</th>
+                    <th class="p-3">Check-Out</th>
+                    <th class="p-3 text-right">Monthly History</th>
+                  </tr>
+                </thead>
+                <tbody id="tatt-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 8. REPORTS & ANALYTICS VIEW ==================== -->
+        <div id="view-reports" class="hidden space-y-4">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-blue">Reports & Analytics Center</h2>
+              <p class="text-xs text-slate-500">Generate, print, and export official PDF & Excel reports</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="printActiveReport()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Print
+              </button>
+              <button onclick="exportReportPDF()" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-file-pdf"></i> Export PDF
+              </button>
+              <button onclick="exportReportExcel()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i> Export Excel
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <select id="rep-type" onchange="renderReports()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold bg-white outline-none">
+              <option value="daily-stu-att">1. Daily Student Attendance Report</option>
+              <option value="monthly-stu-att">2. Monthly Student Attendance Report</option>
+              <option value="teacher-att">3. Teacher Attendance Report</option>
+              <option value="monthly-fee">4. Monthly Fee Collection Report</option>
+              <option value="pending-fee">5. Pending Fee Report</option>
+              <option value="admission">6. Student Admission Report</option>
+              <option value="long-term-absent">7. Long-Term Absent Students Report</option>
+              <option value="classwise-students">8. Class-Wise Student Report</option>
+            </select>
+            <input id="rep-date" type="date" onchange="renderReports()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none" />
+            <input id="rep-month" type="month" onchange="renderReports()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none" />
+            <select id="rep-class" onchange="renderReports()" class="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white outline-none"></select>
+          </div>
+
+          <div id="report-preview" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 overflow-x-auto"></div>
+        </div>
+
+        <!-- ==================== 9. SETTINGS, USERS & CLOUD DB VIEW ==================== -->
+        <div id="view-settings" class="hidden space-y-6">
+          <!-- Branding & Logo -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-brand-blue mb-3"><i class="fa-solid fa-school text-brand-orange mr-2"></i>School Branding & Logo</h3>
+            <div class="flex flex-wrap items-center gap-5">
+              <div class="w-24 h-24 rounded-xl border-2 border-brand-orange p-2 bg-slate-50 flex items-center justify-center overflow-hidden">
+                <img class="school-logo-img w-full h-full object-contain" alt="School Logo" />
+              </div>
+              <div class="space-y-2">
+                <p class="text-xs text-slate-600">Upload the official <strong>Dar-Ul-Qalam School & Academy</strong> logo (PNG/JPG). It displays at the top of every screen, receipts, admission forms, and reports.</p>
+                <div class="flex flex-wrap gap-2">
+                  <label class="px-3 py-2 rounded-lg bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-upload"></i> Upload School Logo
+                    <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+                  </label>
+                  <button onclick="resetDefaultLogo()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Reset Default Emblem</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Staff Accounts & Permissions -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="text-base font-bold text-brand-blue"><i class="fa-solid fa-users-gear text-brand-orange mr-2"></i>User Accounts & Access Permissions</h3>
+                <p class="text-xs text-slate-500">Manage Admin, Teacher, and Accounts Staff login credentials</p>
+              </div>
+              <button onclick="openUserModal()" class="px-3 py-2 rounded-lg bg-brand-blue hover:bg-brand-blueLight text-white text-xs font-semibold">
+                <i class="fa-solid fa-user-plus mr-1"></i> Add Staff Account
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700 uppercase">
+                  <tr><th class="p-2.5">Name</th><th class="p-2.5">Email</th><th class="p-2.5">Role</th><th class="p-2.5">Assigned Classes</th><th class="p-2.5 text-right">Actions</th></tr>
+                </thead>
+                <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Online Cloud Database (Firebase Firestore) + Backups -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-brand-blue"><i class="fa-solid fa-cloud text-brand-orange mr-2"></i>Online Database Sync (Firebase)</h3>
+                <span id="cloud-status-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600 font-semibold">Local Mode</span>
+              </div>
+              <p class="text-xs text-slate-600">Paste your Firebase Web App config JSON below to enable permanent real-time cloud storage & multi-device sync across Android, tablets, and PCs.</p>
+              <textarea id="firebase-config-input" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
+                class="w-full p-2.5 border border-slate-200 rounded-lg font-mono text-[11px] outline-none focus:ring-2 focus:ring-brand-orange"></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="saveFirebaseConfig()" class="px-3 py-2 rounded-lg bg-brand-blue text-white text-xs font-semibold">Connect & Sync Cloud DB</button>
+                <button onclick="pushLocalToCloud()" class="px-3 py-2 rounded-lg bg-brand-orange text-white text-xs font-semibold">Push Local Data to Cloud</button>
+                <button onclick="disconnectFirebase()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Use Local Only</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3">
+              <h3 class="text-base font-bold text-brand-blue"><i class="fa-solid fa-shield-halved text-brand-orange mr-2"></i>Automatic Backups & Restore</h3>
+              <p class="text-xs text-slate-600">Automatic local snapshots run continuously. Download a permanent encrypted/JSON backup file or restore from a saved backup.</p>
+              <div id="backup-info-box" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600"></div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="downloadBackup()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                  <i class="fa-solid fa-download mr-1"></i> Download Backup (.json)
+                </button>
+                <label class="px-3 py-2 rounded-lg bg-brand-blue hover:bg-brand-blueLight text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1"></i> Restore Backup
+                  <input type="file" accept=".json" class="hidden" onchange="restoreBackup(event)" />
+                </label>
+                <button onclick="confirmResetDemo()" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Reset Demo Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS CONTAINER ==================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-900/60 z-[100] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fadeIn">
+      <div class="px-5 py-3.5 bg-brand-blue text-white flex items-center justify-between shrink-0">
+        <h3 id="modal-title" class="text-sm sm:text-base font-bold">Modal</h3>
+        <button onclick="closeModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE AREA ==================== -->
+  <div id="print-area"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ==================== 1. CONSTANTS & DEFAULT SVG LOGO ====================
+    const DEFAULT_LOGO_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#1e3a8a" stroke="#f97316" stroke-width="6"/>
+        <circle cx="60" cy="60" r="47" fill="#ffffff"/>
+        <path d="M26 70 Q60 85 94 70 L94 45 Q60 58 26 45 Z" fill="#1e3a8a"/>
+        <path d="M30 67 Q60 80 90 67 L90 48 Q60 60 30 48 Z" fill="#ffffff" opacity="0.15"/>
+        <line x1="60" y1="53" x2="60" y2="79" stroke="#f97316" stroke-width="2.5"/>
+        <path d="M60 20 L68 42 L60 54 L52 42 Z" fill="#f97316"/>
+        <circle cx="60" cy="40" r="2.2" fill="#ffffff"/>
+        <text x="60" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="10.5" fill="#1e3a8a">DAR-UL-QALAM</text>
+      </svg>
+    `);
+
+    const CLASSES_LIST = ['Nursery', 'Prep', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'];
+    const STORAGE_KEY = 'dar_ul_qalam_sms_v1';
+    const FB_CFG_KEY = 'dar_ul_qalam_fb_cfg';
+    const CURRENCY = 'Rs.';
+
+    // Helper Dates relative to Today
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const currentMonthStr = () => new Date().toISOString().slice(0, 7);
+    function daysAgoStr(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return d.toISOString().slice(0, 10);
+    }
+    function prevMonthStr(offset = 1) {
+      const d = new Date();
+      d.setMonth(d.getMonth() - offset);
+      return d.toISOString().slice(0, 7);
+    }
+
+    // ==================== 2. SEED DATA GENERATOR ====================
+    function createSeedData() {
+      const mNow = currentMonthStr();
+      const mPrev = prevMonthStr(1);
+
+      const students = [
+        { id: 'STU-101', admissionNo: 'DQ-2026-101', fullName: 'Ahmed Raza', fatherName: 'Muhammad Tariq', className: 'Class 5', section: 'A', rollNo: '01', dob: '2015-04-12', gender: 'Male', contact: '0300-4521890', address: 'House 14, Street 3, Model Town', admissionDate: '2024-03-10', monthlyFee: 4500, discountAmount: 500, discountType: 'Sibling Concession', discountNote: 'Elder brother in Class 8', photo: '', status: 'Active' },
+        { id: 'STU-102', admissionNo: 'DQ-2026-102', fullName: 'Fatima Zahra', fatherName: 'Imran Siddiqui', className: 'Class 5', section: 'A', rollNo: '02', dob: '2015-08-21', gender: 'Female', contact: '0321-7789012', address: 'Block B, Gulshan Colony', admissionDate: '2024-04-01', monthlyFee: 4500, discountAmount: 0, discountType: '', discountNote: '', photo: '', status: 'Active' },
+        { id: 'STU-103', admissionNo: 'DQ-2026-103', fullName: 'Bilal Hassan', fatherName: 'Khalid Mehmood', className: 'Class 6', section: 'A', rollNo: '01', dob: '2014-01-15', gender: 'Male', contact: '0333-9012345', address: 'Main Bazar Road, House 88', admissionDate: '2023-08-14', monthlyFee: 5000, discountAmount: 1000, discountType: 'Merit Scholarship', discountNote: 'Top position holder', photo: '', status: 'Active' },
+        { id: 'STU-104', admissionNo: 'DQ-2026-104', fullName: 'Ayesha Noor', fatherName: 'Sajid Mahmood', className: 'Class 6', section: 'B', rollNo: '05', dob: '2014-11-05', gender: 'Female', contact: '0345-6123987', address: 'Al-Noor Town, Street 7', admissionDate: '2025-01-20', monthlyFee: 5000, discountAmount: 0, discountType: '', discountNote: '', photo: '', status: 'Active' },
+        { id: 'STU-105', admissionNo: 'DQ-2026-105', fullName: 'Zainab Bibi', fatherName: 'Abdul Ghaffar', className: 'Class 8', section: 'A', rollNo: '03', dob: '2012-06-18', gender: 'Female', contact: '0312-8845120', address: 'New Civil Lines, Plot 22', admissionDate: '2022-04-10', monthlyFee: 6000, discountAmount: 0, discountType: '', discountNote: '', photo: '', status: 'Active' },
+        { id: 'STU-106', admissionNo: 'DQ-2026-106', fullName: 'Hamza Ali', fatherName: 'Usman Farooq', className: 'Class 8', section: 'A', rollNo: '04', dob: '2012-09-29', gender: 'Male', contact: '0301-5567432', address: 'Iqbal Colony, House 9', admissionDate: '2023-03-05', monthlyFee: 6000, discountAmount: 1500, discountType: 'Financial Aid', discountNote: 'Orphan fee concession', photo: '', status: 'Active' },
+        { id: 'STU-107', admissionNo: 'DQ-2026-107', fullName: 'Saad Abdullah', fatherName: 'Nadeem Akram', className: 'Class 9', section: 'A', rollNo: '02', dob: '2011-02-11', gender: 'Male', contact: '0302-9911223', address: 'Satellite Town, Street 11', admissionDate: '2021-09-01', monthlyFee: 6500, discountAmount: 0, discountType: '', discountNote: '', photo: '', status: 'Active' },
+        { id: 'STU-108', admissionNo: 'DQ-2026-108', fullName: 'Hira Fatima', fatherName: 'Rizwan Qureshi', className: 'Class 10', section: 'A', rollNo: '01', dob: '2010-05-24', gender: 'Female', contact: '0322-4411009', address: 'Shadman Colony, House 45', admissionDate: '2020-04-02', monthlyFee: 7000, discountAmount: 500, discountType: 'Merit Scholarship', discountNote: '95% in Class 9', photo: '', status: 'Active' },
+        { id: 'STU-109', admissionNo: 'DQ-2026-109', fullName: 'Umer Farooq', fatherName: 'Shahid Iqbal', className: 'Class 3', section: 'A', rollNo: '07', dob: '2017-07-03', gender: 'Male', contact: '0313-7744556', address: 'Railway Road, House 19', admissionDate: '2025-04-10', monthlyFee: 4000, discountAmount: 0, discountType: '', discountNote: '', photo: '', status: 'Active' },
+        { id: 'STU-110', admissionNo: 'DQ-2026-110', fullName: 'Maryam Khan', fatherName: 'Asif Khan', className: 'Nursery', section: 'A', rollNo: '01', dob: '2021-03-14', gender: 'Female', contact: '0334-1234987', address: 'Green Valley, House 4', admissionDate: '2026-03-01', monthlyFee: 3500, discountAmount: 0, discountType: '', discountNote: '', photo: '', status: 'Active' }
+      ];
+
+      const teachers = [
+        { id: 'TCH-01', name: 'Prof. Kamran Ashraf', fatherName: 'Muhammad Ashraf', contact: '0300-1122334', email: 'kamran@darulqalam.edu.pk', subject: 'Mathematics', assignedClasses: ['Class 8', 'Class 9', 'Class 10'], joiningDate: '2021-02-15', monthlySalary: 55000, photo: '', status: 'Active' },
+        { id: 'TCH-02', name: 'Ms. Sadia Parveen', fatherName: 'Abdul Rasheed', contact: '0321-3344556', email: 'teacher@darulqalam.edu.pk', subject: 'English & Science', assignedClasses: ['Class 5', 'Class 6'], joiningDate: '2022-08-01', monthlySalary: 42000, photo: '', status: 'Active' },
+        { id: 'TCH-03', name: 'Qari Abdul Rehman', fatherName: 'Haji Muhammad Din', contact: '0333-5566778', email: 'rehman@darulqalam.edu.pk', subject: 'Islamiyat & Urdu', assignedClasses: ['Class 3', 'Class 5', 'Class 7'], joiningDate: '2020-04-10', monthlySalary: 45000, photo: '', status: 'Active' },
+        { id: 'TCH-04', name: 'Ms. Rabia Zafar', fatherName: 'Zafarullah Khan', contact: '0345-8899001', email: 'rabia@darulqalam.edu.pk', subject: 'Early Childhood', assignedClasses: ['Nursery', 'Prep', 'Class 1'], joiningDate: '2023-09-12', monthlySalary: 35000, photo: '', status: 'Active' }
+      ];
+
+      const users = [
+        { id: 'USR-1', name: 'Principal / Admin', email: 'admin@darulqalam.edu.pk', passwordHash: 'Admin@123', role: 'admin', teacherId: '', assignedClasses: [] },
+        { id: 'USR-2', name: 'Ms. Sadia Parveen', email: 'teacher@darulqalam.edu.pk', passwordHash: 'Teacher@123', role: 'teacher', teacherId: 'TCH-02', assignedClasses: ['Class 5', 'Class 6'] },
+        { id: 'USR-3', name: 'Mr. Tariq (Accounts)', email: 'accounts@darulqalam.edu.pk', passwordHash: 'Accounts@123', role: 'accounts', teacherId: '', assignedClasses: [] }
+      ];
+
+      const feePayments = [
+        { id: 'PAY-1', receiptNo: 'RCP-1001', studentId: 'STU-101', month: mNow, amount: 4000, date: daysAgoStr(4), method: 'Cash', notes: 'Full monthly fee after Rs.500 sibling discount' },
+        { id: 'PAY-2', receiptNo: 'RCP-1002', studentId: 'STU-102', month: mNow, amount: 2500, date: daysAgoStr(3), method: 'Bank Transfer', notes: 'Partial payment, balance pending' },
+        { id: 'PAY-3', receiptNo: 'RCP-1003', studentId: 'STU-103', month: mNow, amount: 4000, date: daysAgoStr(2), method: 'Cash', notes: 'Paid with merit scholarship' },
+        { id: 'PAY-4', receiptNo: 'RCP-1004', studentId: 'STU-108', month: mNow, amount: 6500, date: daysAgoStr(1), method: 'JazzCash/EasyPaisa', notes: 'Paid in full' },
+        { id: 'PAY-5', receiptNo: 'RCP-0991', studentId: 'STU-101', month: mPrev, amount: 4000, date: daysAgoStr(32), method: 'Cash', notes: 'Previous month settled' },
+        { id: 'PAY-6', receiptNo: 'RCP-0992', studentId: 'STU-102', month: mPrev, amount: 4500, date: daysAgoStr(31), method: 'Cash', notes: 'Previous month settled' },
+        { id: 'PAY-7', receiptNo: 'RCP-0993', studentId: 'STU-105', month: mPrev, amount: 6000, date: daysAgoStr(30), method: 'Bank Transfer', notes: 'Previous month settled' }
+      ];
+
+      // Student Attendance records engineered to test 3-day, 7-day, 15+ day & frequent absences immediately
+      const studentAttendance = {};
+      for (let d = 18; d >= 0; d--) {
+        const dt = daysAgoStr(d);
+        studentAttendance[dt] = {};
+        students.forEach(s => {
+          let st = 'Present';
+          if (s.id === 'STU-107' && d <= 16) st = 'Absent'; // 17 consecutive days absent (15+ days)
+          else if (s.id === 'STU-105' && d <= 8) st = 'Absent'; // 9 consecutive days absent (7+ days)
+          else if (s.id === 'STU-104' && d <= 3) st = 'Absent'; // 4 consecutive days absent (3+ days)
+          else if (s.id === 'STU-106' && [1, 3, 5, 8, 11, 14].includes(d)) st = 'Absent'; // Frequent absences (6 days)
+          else if (s.id === 'STU-109' && d === 0) st = 'Late';
+          else if (s.id === 'STU-110' && d === 0) st = 'Leave';
+          studentAttendance[dt][s.id] = st;
+        });
+      }
+
+      // Teacher Attendance
+      const teacherAttendance = {};
+      for (let d = 5; d >= 0; d--) {
+        const dt = daysAgoStr(d);
+        teacherAttendance[dt] = {};
+        teachers.forEach((t, idx) => {
+          teacherAttendance[dt][t.id] = {
+            status: (d === 0 && idx === 2) ? 'Late' : (d === 1 && idx === 3) ? 'Absent' : 'Present',
+            checkIn: (d === 0 && idx === 2) ? '08:25' : '07:55',
+            checkOut: '14:00'
+          };
+        });
+      }
+
+      return {
+        settings: {
+          schoolName: 'Dar-Ul-Qalam School & Academy',
+          schoolLogo: DEFAULT_LOGO_SVG,
+          lastBackupAt: new Date().toISOString()
+        },
+        students,
+        teachers,
+        users,
+        feePayments,
+        studentAttendance,
+        teacherAttendance,
+        contactLogs: []
+      };
+    }
+
+    // ==================== 3. STATE & ONLINE CLOUD SYNC LAYER ====================
+    let DB = null;
+    let currentUser = null;
+    let currentView = 'dashboard';
+    let currentFeeTab = 'ledger';
+    let currentLTAFilter = 'all';
+    let charts = { fee: null, att: null };
+    let fbApp = null, fbDb = null, fbUnsub = null;
+    let isApplyingRemote = false;
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          DB = JSON.parse(raw);
+          if (!DB.settings) DB.settings = { schoolName: 'Dar-Ul-Qalam School & Academy', schoolLogo: DEFAULT_LOGO_SVG };
+          if (!DB.settings.schoolLogo) DB.settings.schoolLogo = DEFAULT_LOGO_SVG;
+          if (!DB.contactLogs) DB.contactLogs = [];
+        } else {
+          DB = createSeedData();
+          saveDatabase(true);
+        }
+      } catch (e) {
+        DB = createSeedData();
+        saveDatabase(true);
+      }
+      applyLogoEverywhere();
+    }
+
+    function saveDatabase(skipCloud = false) {
+      DB.settings.lastBackupAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+      updateBackupInfoUI();
+      if (!skipCloud && fbDb && !isApplyingRemote) {
+        fbDb.collection('school_sms').doc('main_db').set({
+          payload: JSON.stringify(DB),
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser ? currentUser.email : 'system'
+        }).catch(err => console.warn('Cloud sync warning:', err));
+      }
+    }
+
+    function initFirebaseFromSaved() {
+      const cfgRaw = localStorage.getItem(FB_CFG_KEY);
+      if (!cfgRaw) return;
+      try {
+        const cfg = JSON.parse(cfgRaw);
+        document.getElementById('firebase-config-input').value = JSON.stringify(cfg, null, 2);
+        connectFirebase(cfg, false);
+      } catch (e) { console.warn(e); }
+    }
+
+    function connectFirebase(cfg, pushIfEmpty = true) {
+      try {
+        if (!window.firebase) { toast('Firebase SDK not loaded', 'error'); return; }
+        if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+        if (!firebase.apps.length) fbApp = firebase.initializeApp(cfg);
+        else fbApp = firebase.app();
+        fbDb = firebase.firestore();
+
+        const dot = document.getElementById('db-sync-dot');
+        const lbl = document.getElementById('db-sync-label');
+        const badge = document.getElementById('cloud-status-badge');
+
+        fbUnsub = fbDb.collection('school_sms').doc('main_db').onSnapshot(doc => {
+          if (doc.exists && doc.data().payload) {
+            const remote = JSON.parse(doc.data().payload);
+            isApplyingRemote = true;
+            DB = remote;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+            applyLogoEverywhere();
+            if (currentUser) refreshCurrentView();
+            isApplyingRemote = false;
+          } else if (pushIfEmpty) {
+            saveDatabase(false);
+          }
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          lbl.textContent = 'Cloud Synced';
+          if (badge) { badge.textContent = 'Cloud Sync Active'; badge.className = 'px-2 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-700 font-semibold'; }
+        }, err => {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          lbl.textContent = 'Sync Warning';
+          console.warn(err);
+        });
+      } catch (e) {
+        toast('Invalid Firebase configuration: ' + e.message, 'error');
+      }
+    }
+
+    function saveFirebaseConfig() {
+      try {
+        const cfg = JSON.parse(document.getElementById('firebase-config-input').value.trim());
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+        connectFirebase(cfg, true);
+        toast('Connected to Online Cloud Database!', 'success');
+      } catch (e) {
+        toast('Please paste valid JSON Firebase config.', 'error');
+      }
+    }
+
+    function pushLocalToCloud() {
+      if (!fbDb) { toast('Connect Firebase config first.', 'error'); return; }
+      saveDatabase(false);
+      toast('Local database pushed to Cloud!', 'success');
+    }
+
+    function disconnectFirebase() {
+      localStorage.removeItem(FB_CFG_KEY);
+      if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+      fbDb = null;
+      document.getElementById('db-sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      document.getElementById('db-sync-label').textContent = 'Local DB Active';
+      const badge = document.getElementById('cloud-status-badge');
+      if (badge) { badge.textContent = 'Local Mode'; badge.className = 'px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600 font-semibold'; }
+      toast('Switched to Local Database mode.', 'info');
+    }
+
+    // ==================== 4. UTILITIES & BRANDING ====================
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function fmtMoney(n) { return `${CURRENCY} ${Number(n || 0).toLocaleString()}`; }
+    function toast(msg, type = 'success') {
+      const colors = { success: 'bg-emerald-600', error: 'bg-red-600', info: 'bg-brand-blue', warning: 'bg-amber-600' };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : 'fa-circle-check'}"></i><span>${esc(msg)}</span>`;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function applyLogoEverywhere() {
+      const src = (DB && DB.settings && DB.settings.schoolLogo) ? DB.settings.schoolLogo : DEFAULT_LOGO_SVG;
+      document.querySelectorAll('.school-logo-img').forEach(img => img.src = src);
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        DB.settings.schoolLogo = ev.target.result;
+        saveDatabase();
+        applyLogoEverywhere();
+        toast('School logo updated across all pages & printables!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDefaultLogo() {
+      DB.settings.schoolLogo = DEFAULT_LOGO_SVG;
+      saveDatabase();
+      applyLogoEverywhere();
+      toast('Restored default Dar-Ul-Qalam emblem.', 'info');
+    }
+
+    function getAvatar(photo, name) {
+      if (photo) return `<img src="${photo}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />`;
+      const initials = (name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+      return `<div class="w-8 h-8 rounded-full bg-brand-blue text-white text-[11px] font-bold flex items-center justify-center shrink-0">${esc(initials)}</div>`;
+    }
+
+    function populateClassSelect(id, includeAll = true, restrictToUser = false) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const prev = sel.value;
+      let list = CLASSES_LIST;
+      if (restrictToUser && currentUser && currentUser.role === 'teacher' && currentUser.assignedClasses?.length) {
+        list = CLASSES_LIST.filter(c => currentUser.assignedClasses.includes(c));
+      }
+      sel.innerHTML = (includeAll ? `<option value="">All Classes</option>` : '') +
+        list.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    // ==================== 5. AUTHENTICATION & PERMISSIONS ====================
+    const ROLE_VIEWS = {
+      admin: ['dashboard', 'students', 'fees', 'attendance', 'long-term-absence', 'teachers', 'teacher-attendance', 'reports', 'settings'],
+      teacher: ['dashboard', 'students', 'attendance', 'long-term-absence', 'reports'],
+      accounts: ['dashboard', 'students', 'fees', 'reports']
+    };
+
+    function hasPerm(perm) {
+      if (!currentUser) return false;
+      if (currentUser.role === 'admin') return true;
+      if (currentUser.role === 'teacher') return ['view_students', 'mark_attendance', 'view_lta', 'view_reports'].includes(perm);
+      if (currentUser.role === 'accounts') return ['view_students', 'manage_fees', 'view_reports'].includes(perm);
+      return false;
+    }
+
+    function fillLogin(email, pass) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = pass;
+    }
+    function togglePasswordVis(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+
+      const user = DB.users.find(u => u.email.toLowerCase() === email && u.passwordHash === pass);
+      if (!user) {
+        errBox.textContent = 'Invalid email or password. Please verify your credentials.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+      currentUser = user;
+      sessionStorage.setItem('dq_session_user', JSON.stringify(user));
+      enterApp();
+    });
+
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      document.getElementById('header-user-name').textContent = currentUser.name;
+      document.getElementById('header-user-role').textContent = currentUser.role;
+      document.getElementById('sidebar-role-badge').textContent = currentUser.role;
+
+      // Filter sidebar items by role
+      const allowed = ROLE_VIEWS[currentUser.role] || ['dashboard'];
+      document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
+        btn.classList.toggle('hidden', !allowed.includes(btn.dataset.view));
+      });
+
+      // Toggle role-restricted action buttons
+      document.getElementById('btn-add-student').classList.toggle('hidden', currentUser.role !== 'admin');
+
+      // Default date/month pickers
+      document.getElementById('fee-filter-month').value = currentMonthStr();
+      document.getElementById('att-date').value = todayStr();
+      document.getElementById('tatt-date').value = todayStr();
+      document.getElementById('rep-date').value = todayStr();
+      document.getElementById('rep-month').value = currentMonthStr();
+
+      populateClassSelect('stu-filter-class', true, true);
+      populateClassSelect('fee-filter-class', true, false);
+      populateClassSelect('att-class', false, true);
+      populateClassSelect('rep-class', true, true);
+
+      updateNotificationsAndBadges();
+      navigate('dashboard');
+    }
+
+    function logout() {
+      currentUser = null;
+      sessionStorage.removeItem('dq_session_user');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+
+    // ==================== 6. NAVIGATION ====================
+    const VIEW_TITLES = {
+      'dashboard': 'Dashboard Overview',
+      'students': 'Student Registration & Management',
+      'fees': 'Fee Management & Accounts',
+      'attendance': 'Daily Student Attendance',
+      'long-term-absence': 'Long-Term Absence Monitoring',
+      'teachers': 'Teacher & Staff Management',
+      'teacher-attendance': 'Teacher Attendance System',
+      'reports': 'Reports & Analytics Center',
+      'settings': 'Settings, User Permissions & Cloud DB'
+    };
+
+    function navigate(view) {
+      const allowed = ROLE_VIEWS[currentUser.role] || ['dashboard'];
+      if (!allowed.includes(view)) { toast('Access denied for your role.', 'error'); return; }
+
+      currentView = view;
+      document.querySelectorAll('#main-content > div').forEach(div => div.classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+
+      document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      document.getElementById('page-subtitle').textContent = VIEW_TITLES[view] || '';
+      toggleSidebar(false);
+      refreshCurrentView();
+    }
+
+    function refreshCurrentView() {
+      updateNotificationsAndBadges();
+      if (currentView === 'dashboard') renderDashboard();
+      else if (currentView === 'students') renderStudents();
+      else if (currentView === 'fees') renderFeesView();
+      else if (currentView === 'attendance') renderStudentAttendance();
+      else if (currentView === 'long-term-absence') renderLongTermAbsence();
+      else if (currentView === 'teachers') renderTeachers();
+      else if (currentView === 'teacher-attendance') renderTeacherAttendance();
+      else if (currentView === 'reports') renderReports();
+      else if (currentView === 'settings') renderSettings();
+    }
+
+    // ==================== 7. CORE CALCULATIONS (FEES & LONG-TERM ABSENCE) ====================
+    function getScopedStudents() {
+      if (currentUser && currentUser.role === 'teacher' && currentUser.assignedClasses?.length) {
+        return DB.students.filter(s => currentUser.assignedClasses.includes(s.className));
+      }
+      return DB.students;
+    }
+
+    function getStudentFeeSummary(student, month) {
+      const gross = Number(student.monthlyFee) || 0;
+      const discount = Math.min(gross, Number(student.discountAmount) || 0);
+      const netPayable = Math.max(0, gross - discount);
+      const payments = DB.feePayments.filter(p => p.studentId === student.id && p.month === month);
+      const paid = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const remaining = Math.max(0, netPayable - paid);
+      let status = 'Unpaid';
+      if (netPayable === 0 || remaining === 0) status = 'Paid';
+      else if (paid > 0) status = 'Partial';
+      const lastDate = payments.length ? payments.map(p => p.date).sort().reverse()[0] : '-';
+      return { gross, discount, netPayable, paid, remaining, status, payments, lastDate };
+    }
+
+    function analyzeStudentAbsence(student) {
+      const dates = Object.keys(DB.studentAttendance).sort().reverse();
+      let consecutiveAbsent = 0;
+      let streakBroken = false;
+      let totalAbsent = 0;
+      let totalRecorded = 0;
+      let lastPresentDate = null;
+
+      for (const dt of dates) {
+        const st = DB.studentAttendance[dt]?.[student.id];
+        if (!st) continue;
+        totalRecorded++;
+        if (st === 'Absent') {
+          totalAbsent++;
+          if (!streakBroken) consecutiveAbsent++;
+        } else {
+          streakBroken = true;
+          if (!lastPresentDate && (st === 'Present' || st === 'Late')) lastPresentDate = dt;
+        }
+      }
+
+      const absenceRate = totalRecorded ? Math.round((totalAbsent / totalRecorded) * 100) : 0;
+      const categories = [];
+      if (consecutiveAbsent >= 15 || totalAbsent >= 15) categories.push('15+');
+      if (consecutiveAbsent >= 7) categories.push('7+');
+      if (consecutiveAbsent >= 3) categories.push('3+');
+      if (totalAbsent >= 5 || (totalRecorded >= 6 && absenceRate >= 25)) categories.push('frequent');
+
+      return {
+        student,
+        consecutiveAbsent,
+        totalAbsent,
+        totalRecorded,
+        absenceRate,
+        lastAttendanceDate: lastPresentDate || 'No recent record',
+        categories,
+        isFlagged: categories.length > 0
+      };
+    }
+
+    function getLongTermAbsentStudents() {
+      return getScopedStudents()
+        .filter(s => s.status === 'Active')
+        .map(analyzeStudentAbsence)
+        .filter(a => a.isFlagged)
+        .sort((a, b) => b.consecutiveAbsent - a.consecutiveAbsent || b.totalAbsent - a.totalAbsent);
+    }
+
+    function updateNotificationsAndBadges() {
+      const lta = getLongTermAbsentStudents();
+      const ltaBadge = document.getElementById('nav-lta-badge');
+      ltaBadge.textContent = lta.length;
+      ltaBadge.classList.toggle('hidden', lta.length === 0);
+
+      const mNow = currentMonthStr();
+      const unpaidStudents = DB.students.filter(s => s.status === 'Active' && getStudentFeeSummary(s, mNow).remaining > 0);
+      const alerts = [];
+      lta.slice(0, 6).forEach(a => {
+        alerts.push({
+          icon: 'fa-user-clock text-red-500',
+          title: `${a.student.fullName} (${a.student.className})`,
+          desc: `${a.consecutiveAbsent} consecutive / ${a.totalAbsent} total absent days`,
+          action: `navigate('long-term-absence')`
+        });
+      });
+      if (hasPerm('manage_fees') || currentUser?.role === 'admin') {
+        unpaidStudents.slice(0, 6).forEach(s => {
+          const sum = getStudentFeeSummary(s, mNow);
+          alerts.push({
+            icon: 'fa-sack-dollar text-brand-orange',
+            title: `Unpaid Fee: ${s.fullName}`,
+            desc: `${fmtMoney(sum.remaining)} pending for ${mNow}`,
+            action: `navigate('fees')`
+          });
+        });
+      }
+
+      const nb = document.getElementById('notif-badge');
+      nb.textContent = alerts.length;
+      nb.classList.toggle('hidden', alerts.length === 0);
+
+      const listEl = document.getElementById('notif-list');
+      listEl.innerHTML = alerts.length
+        ? alerts.map(al => `
+          <div onclick="${al.action};toggleNotifications(false)" class="p-3 hover:bg-slate-50 cursor-pointer flex items-start gap-2.5">
+            <i class="fa-solid ${al.icon} mt-0.5 text-sm"></i>
+            <div><div class="font-semibold text-slate-700">${esc(al.title)}</div><div class="text-slate-500">${esc(al.desc)}</div></div>
+          </div>`).join('')
+        : `<div class="p-4 text-center text-slate-400">No urgent alerts right now.</div>`;
+    }
+
+    function toggleNotifications(force) {
+      const dd = document.getElementById('notif-dropdown');
+      if (typeof force === 'boolean') dd.classList.toggle('hidden', !force);
+      else dd.classList.toggle('hidden');
+    }
+
+    // ==================== 8. GLOBAL STUDENT SEARCH ====================
+    function handleGlobalSearch(q, isMobile = false) {
+      const box = document.getElementById(isMobile ? 'global-search-results-mobile' : 'global-search-results');
+      const term = (q || '').trim().toLowerCase();
+      if (!term) { box.classList.add('hidden'); return; }
+
+      const matches = getScopedStudents().filter(s =>
+        s.fullName.toLowerCase().includes(term) ||
+        s.admissionNo.toLowerCase().includes(term) ||
+        s.fatherName.toLowerCase().includes(term) ||
+        s.rollNo.toLowerCase().includes(term) ||
+        s.contact.toLowerCase().includes(term)
+      ).slice(0, 8);
+
+      box.innerHTML = matches.length
+        ? matches.map(s => `
+          <div onclick="openStudentProfile('${s.id}');document.getElementById('${box.id}').classList.add('hidden')"
+            class="px-3 py-2 hover:bg-blue-50 cursor-pointer flex items-center gap-2.5 border-b border-slate-100 last:border-0">
+            ${getAvatar(s.photo, s.fullName)}
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-800 truncate">${esc(s.fullName)} <span class="text-slate-400 font-normal">(${esc(s.admissionNo)})</span></div>
+              <div class="text-[11px] text-slate-500 truncate">${esc(s.className)}-${esc(s.section)} | Father: ${esc(s.fatherName)}</div>
+            </div>
+          </div>`).join('')
+        : `<div class="p-3 text-xs text-slate-400 text-center">No matching students found</div>`;
+      box.classList.remove('hidden');
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#global-search-input')) document.getElementById('global-search-results')?.classList.add('hidden');
+    });
+
+    // ==================== 9. DASHBOARD RENDERING ====================
+    function renderDashboard() {
+      const mNow = currentMonthStr();
+      const tNow = todayStr();
+      const activeStudents = DB.students.filter(s => s.status === 'Active');
+      const activeTeachers = DB.teachers.filter(t => t.status === 'Active');
+      const totalClasses = new Set(activeStudents.map(s => s.className)).size;
+
+      let totalCollected = 0, totalPending = 0, totalDiscounts = 0;
+      activeStudents.forEach(s => {
+        const sum = getStudentFeeSummary(s, mNow);
+        totalCollected += sum.paid;
+        totalPending += sum.remaining;
+        totalDiscounts += sum.discount;
+      });
+
+      const stuAttToday = DB.studentAttendance[tNow] || {};
+      let stuPresent = 0, stuAbsent = 0, stuLate = 0, stuLeave = 0;
+      activeStudents.forEach(s => {
+        const st = stuAttToday[s.id];
+        if (st === 'Present') stuPresent++;
+        else if (st === 'Absent') stuAbsent++;
+        else if (st === 'Late') stuLate++;
+        else if (st === 'Leave') stuLeave++;
+      });
+
+      const tchAttToday = DB.teacherAttendance[tNow] || {};
+      let tchPresent = 0;
+      activeTeachers.forEach(t => {
+        const st = tchAttToday[t.id]?.status;
+        if (st === 'Present' || st === 'Late') tchPresent++;
+      });
+
+      const lta = getLongTermAbsentStudents();
+
+      const kpis = [
+        { label: 'Total Students', val: activeStudents.length, icon: 'fa-user-graduate', color: 'border-brand-blue text-brand-blue', bg: 'bg-blue-50' },
+        { label: 'Total Teachers', val: activeTeachers.length, icon: 'fa-chalkboard-user', color: 'border-brand-orange text-brand-orange', bg: 'bg-orange-50' },
+        { label: 'Total Classes', val: totalClasses, icon: 'fa-school', color: 'border-indigo-500 text-indigo-600', bg: 'bg-indigo-50' },
+        { label: 'Monthly Collection', val: fmtMoney(totalCollected), icon: 'fa-sack-dollar', color: 'border-emerald-500 text-emerald-600', bg: 'bg-emerald-50' },
+        { label: 'Total Pending Fees', val: fmtMoney(totalPending), icon: 'fa-hourglass-half', color: 'border-red-500 text-red-600', bg: 'bg-red-50' },
+        { label: 'Total Fee Discounts', val: fmtMoney(totalDiscounts), icon: 'fa-percent', color: 'border-amber-500 text-amber-600', bg: 'bg-amber-50' },
+        { label: "Today's Stu Attendance", val: `${stuPresent + stuLate}/${activeStudents.length}`, icon: 'fa-clipboard-check', color: 'border-teal-500 text-teal-600', bg: 'bg-teal-50' },
+        { label: "Today's Tch Attendance", val: `${tchPresent}/${activeTeachers.length}`, icon: 'fa-user-check', color: 'border-cyan-500 text-cyan-600', bg: 'bg-cyan-50' },
+        { label: 'Absent Students Today', val: stuAbsent, icon: 'fa-user-xmark', color: 'border-rose-500 text-rose-600', bg: 'bg-rose-50' },
+        { label: 'Long-Term Absences', val: lta.length, icon: 'fa-triangle-exclamation', color: 'border-red-600 text-red-700', bg: 'bg-red-100' }
+      ];
+
+      document.getElementById('dashboard-kpis').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-xl shadow-sm border-l-4 ${k.color} p-3.5 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="text-[11px] text-slate-500 font-semibold truncate">${esc(k.label)}</div>
+            <div class="text-base sm:text-lg font-extrabold text-slate-800 mt-0.5 truncate">${esc(k.val)}</div>
+          </div>
+          <div class="w-9 h-9 rounded-lg ${k.bg} flex items-center justify-center shrink-0">
+            <i class="fa-solid ${k.icon} text-sm"></i>
+          </div>
+        </div>
+      `).join('');
+
+      // Long-Term Absence Table
+      document.getElementById('dash-lta-table').innerHTML = lta.length
+        ? lta.slice(0, 5).map(a => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-semibold text-slate-800">${esc(a.student.fullName)}</td>
+            <td class="p-2.5">${esc(a.student.className)}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">${a.consecutiveAbsent} days</span></td>
+            <td class="p-2.5 text-brand-blue font-medium">${esc(a.student.contact)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="4" class="p-4 text-center text-slate-400">No long-term absences detected.</td></tr>`;
+
+      // Recent Fees Table
+      const recentFees = [...DB.feePayments].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+      document.getElementById('dash-fees-table').innerHTML = recentFees.length
+        ? recentFees.map(p => {
+          const st = DB.students.find(s => s.id === p.studentId);
+          return `<tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-mono text-slate-500">${esc(p.receiptNo)}</td>
+            <td class="p-2.5 font-semibold">${esc(st ? st.fullName : p.studentId)}</td>
+            <td class="p-2.5">${esc(p.month)}</td>
+            <td class="p-2.5 font-bold text-emerald-600">${fmtMoney(p.amount)}</td>
+            <td class="p-2.5 text-slate-500">${esc(p.date)}</td>
+          </tr>`;
+        }).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No fee payments recorded yet.</td></tr>`;
+
+      // Render Charts
+      if (window.Chart) {
+        const activeClasses = CLASSES_LIST.filter(c => activeStudents.some(s => s.className === c));
+        const paidData = activeClasses.map(c => activeStudents.filter(s => s.className === c).reduce((acc, s) => acc + getStudentFeeSummary(s, mNow).paid, 0));
+        const pendData = activeClasses.map(c => activeStudents.filter(s => s.className === c).reduce((acc, s) => acc + getStudentFeeSummary(s, mNow).remaining, 0));
+
+        if (charts.fee) charts.fee.destroy();
+        charts.fee = new Chart(document.getElementById('chart-fee-classes'), {
+          type: 'bar',
+          data: {
+            labels: activeClasses,
+            datasets: [
+              { label: 'Collected', data: paidData, backgroundColor: '#1e3a8a', borderRadius: 4 },
+              { label: 'Pending', data: pendData, backgroundColor: '#f97316', borderRadius: 4 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        if (charts.att) charts.att.destroy();
+        charts.att = new Chart(document.getElementById('chart-attendance-today'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Present', 'Absent', 'Late', 'Leave'],
+            datasets: [{ data: [stuPresent, stuAbsent, stuLate, stuLeave], backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#3b82f6'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+    }
+
+    // ==================== 10. STUDENT MANAGEMENT ====================
+    function renderStudents() {
+      const q = document.getElementById('stu-search').value.trim().toLowerCase();
+      const cls = document.getElementById('stu-filter-class').value;
+      const sec = document.getElementById('stu-filter-section').value;
+      const st = document.getElementById('stu-filter-status').value;
+
+      const rows = getScopedStudents().filter(s => {
+        if (cls && s.className !== cls) return false;
+        if (sec && s.section !== sec) return false;
+        if (st && s.status !== st) return false;
+        if (q && !(s.fullName.toLowerCase().includes(q) || s.admissionNo.toLowerCase().includes(q) || s.fatherName.toLowerCase().includes(q) || s.contact.includes(q))) return false;
+        return true;
+      });
+
+      const isAdmin = currentUser.role === 'admin';
+      const tbody = document.getElementById('students-tbody');
+      tbody.innerHTML = rows.length ? rows.map(s => {
+        const badge = s.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : (s.status === 'Inactive' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700');
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3">
+            <div class="flex items-center gap-2.5">
+              ${getAvatar(s.photo, s.fullName)}
+              <div>
+                <div class="font-bold text-slate-800">${esc(s.fullName)}</div>
+                <div class="text-[11px] text-slate-400">${esc(s.gender)} • DOB: ${esc(s.dob)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="p-3"><div class="font-semibold text-brand-blue">${esc(s.admissionNo)}</div><div class="text-[11px] text-slate-500">Roll #${esc(s.rollNo)}</div></td>
+          <td class="p-3">${esc(s.fatherName)}</td>
+          <td class="p-3 font-medium">${esc(s.className)} - ${esc(s.section)}</td>
+          <td class="p-3">${esc(s.contact)}</td>
+          <td class="p-3 font-semibold">${fmtMoney(s.monthlyFee)} ${s.discountAmount ? `<div class="text-[10px] text-emerald-600">-${fmtMoney(s.discountAmount)} disc</div>` : ''}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${esc(s.status)}</span></td>
+          <td class="p-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="openStudentProfile('${s.id}')" title="View Profile" class="p-1.5 rounded bg-blue-50 text-brand-blue hover:bg-blue-100"><i class="fa-solid fa-eye"></i></button>
+            <button onclick="printAdmissionForm('${s.id}')" title="Print Admission Form" class="p-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-print"></i></button>
+            ${isAdmin ? `
+              <button onclick="openStudentModal('${s.id}')" title="Edit" class="p-1.5 rounded bg-orange-50 text-brand-orangeDark hover:bg-orange-100"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteStudent('${s.id}')" title="Delete" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
+            ` : ''}
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="8" class="p-6 text-center text-slate-400">No students match your filters.</td></tr>`;
+    }
+
+    function openStudentModal(id = null) {
+      if (currentUser.role !== 'admin') return;
+      const s = id ? DB.students.find(x => x.id === id) : null;
+      const nextNum = DB.students.length + 101;
+      const html = `
+        <form id="student-form" class="space-y-3">
+          <input type="hidden" id="sf-id" value="${s ? esc(s.id) : ''}" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Admission Number *</label>
+              <input id="sf-adm" required value="${s ? esc(s.admissionNo) : 'DQ-2026-' + nextNum}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Student Full Name *</label>
+              <input id="sf-name" required value="${s ? esc(s.fullName) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Father's Name *</label>
+              <input id="sf-father" required value="${s ? esc(s.fatherName) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Class *</label>
+              <select id="sf-class" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">${CLASSES_LIST.map(c => `<option ${s?.className === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+            <div><label class="text-xs font-semibold text-slate-600">Section</label>
+              <select id="sf-sec" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">${['A', 'B', 'C'].map(x => `<option ${s?.section === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+            <div><label class="text-xs font-semibold text-slate-600">Roll Number *</label>
+              <input id="sf-roll" required value="${s ? esc(s.rollNo) : '01'}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Date of Birth</label>
+              <input id="sf-dob" type="date" value="${s ? esc(s.dob) : '2015-01-01'}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Gender</label>
+              <select id="sf-gender" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white"><option ${s?.gender === 'Male' ? 'selected' : ''}>Male</option><option ${s?.gender === 'Female' ? 'selected' : ''}>Female</option></select></div>
+            <div><label class="text-xs font-semibold text-slate-600">Parent/Guardian Contact *</label>
+              <input id="sf-contact" required value="${s ? esc(s.contact) : ''}" placeholder="0300-0000000" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Admission Date</label>
+              <input id="sf-admdate" type="date" value="${s ? esc(s.admissionDate) : todayStr()}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Monthly Fee (${CURRENCY}) *</label>
+              <input id="sf-fee" type="number" min="0" required value="${s ? s.monthlyFee : 4500}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Student Status</label>
+              <select id="sf-status" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">
+                <option ${s?.status === 'Active' ? 'selected' : ''}>Active</option>
+                <option ${s?.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+                <option ${s?.status === 'Withdrawn' ? 'selected' : ''}>Withdrawn</option>
+              </select></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Home Address</label>
+            <input id="sf-address" value="${s ? esc(s.address) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Student Photograph</label>
+            <div class="flex items-center gap-3 mt-1">
+              <img id="sf-photo-preview" src="${s?.photo || ''}" class="${s?.photo ? '' : 'hidden'} w-12 h-12 rounded-lg object-cover border" />
+              <input type="file" accept="image/*" onchange="previewPhotoInput(event, 'sf-photo-preview', 'sf-photo-data')" class="text-xs" />
+              <input type="hidden" id="sf-photo-data" value="${s?.photo || ''}" />
+            </div>
+          </div>
+          <div class="pt-3 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-orange text-white text-xs font-semibold">${s ? 'Update Student' : 'Register Student'}</button>
+          </div>
+        </form>
+      `;
+      openModal(s ? 'Edit Student Record' : 'New Student Admission', html);
+      document.getElementById('student-form').onsubmit = e => {
+        e.preventDefault();
+        const sid = document.getElementById('sf-id').value;
+        const data = {
+          id: sid || 'STU-' + Date.now(),
+          admissionNo: document.getElementById('sf-adm').value.trim(),
+          fullName: document.getElementById('sf-name').value.trim(),
+          fatherName: document.getElementById('sf-father').value.trim(),
+          className: document.getElementById('sf-class').value,
+          section: document.getElementById('sf-sec').value,
+          rollNo: document.getElementById('sf-roll').value.trim(),
+          dob: document.getElementById('sf-dob').value,
+          gender: document.getElementById('sf-gender').value,
+          contact: document.getElementById('sf-contact').value.trim(),
+          address: document.getElementById('sf-address').value.trim(),
+          admissionDate: document.getElementById('sf-admdate').value,
+          monthlyFee: Number(document.getElementById('sf-fee').value) || 0,
+          discountAmount: s ? (s.discountAmount || 0) : 0,
+          discountType: s ? (s.discountType || '') : '',
+          discountNote: s ? (s.discountNote || '') : '',
+          photo: document.getElementById('sf-photo-data').value,
+          status: document.getElementById('sf-status').value
+        };
+        if (sid) {
+          const idx = DB.students.findIndex(x => x.id === sid);
+          if (idx > -1) DB.students[idx] = data;
+          toast('Student profile updated!', 'success');
+        } else {
+          DB.students.push(data);
+          toast('New student registered!', 'success');
+        }
+        saveDatabase();
+        closeModal();
+        refreshCurrentView();
+      };
+    }
+
+    function previewPhotoInput(e, imgId, hiddenId) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        document.getElementById(hiddenId).value = ev.target.result;
+        const img = document.getElementById(imgId);
+        img.src = ev.target.result;
+        img.classList.remove('hidden');
+      };
+      r.readAsDataURL(f);
+    }
+
+    function deleteStudent(id) {
+      const s = DB.students.find(x => x.id === id);
+      if (!s) return;
+      confirmAction('Delete Student Record', `Are you sure you want to permanently delete "${s.fullName}" (${s.admissionNo})?`, () => {
+        DB.students = DB.students.filter(x => x.id !== id);
+        saveDatabase();
+        toast('Student record deleted.', 'info');
+        refreshCurrentView();
+      });
+    }
+
+    function openStudentProfile(id) {
+      const s = DB.students.find(x => x.id === id);
+      if (!s) return;
+      const feeSum = getStudentFeeSummary(s, currentMonthStr());
+      const payments = DB.feePayments.filter(p => p.studentId === id).sort((a, b) => b.month.localeCompare(a.month));
+      const absInfo = analyzeStudentAbsence(s);
+
+      const html = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-4 pb-4 border-b">
+            ${s.photo ? `<img src="${s.photo}" class="w-20 h-20 rounded-xl object-cover border-2 border-brand-orange" />` : `<div class="w-20 h-20 rounded-xl bg-brand-blue text-white text-2xl font-bold flex items-center justify-center">${esc(s.fullName[0])}</div>`}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="text-lg font-bold text-brand-blue">${esc(s.fullName)}</h4>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">${esc(s.status)}</span>
+              </div>
+              <p class="text-xs text-slate-600">Father's Name: <strong>${esc(s.fatherName)}</strong></p>
+              <p class="text-xs text-slate-500">Adm #: <strong>${esc(s.admissionNo)}</strong> | Class: <strong>${esc(s.className)}-${esc(s.section)}</strong> | Roll #: <strong>${esc(s.rollNo)}</strong></p>
+              <p class="text-xs text-brand-blue mt-1"><i class="fa-solid fa-phone mr-1"></i> ${esc(s.contact)} | <i class="fa-solid fa-location-dot ml-2 mr-1"></i> ${esc(s.address)}</p>
+            </div>
+            <button onclick="printAdmissionForm('${s.id}')" class="px-3 py-2 rounded-lg bg-brand-orange text-white text-xs font-semibold">
+              <i class="fa-solid fa-print mr-1"></i> Admission Form
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-2.5 bg-slate-50 rounded-lg border"><div class="text-slate-500">Monthly Fee</div><div class="font-bold">${fmtMoney(s.monthlyFee)}</div></div>
+            <div class="p-2.5 bg-slate-50 rounded-lg border"><div class="text-slate-500">Discount</div><div class="font-bold text-emerald-600">${fmtMoney(s.discountAmount || 0)}</div></div>
+            <div class="p-2.5 bg-slate-50 rounded-lg border"><div class="text-slate-500">This Month Balance</div><div class="font-bold text-red-600">${fmtMoney(feeSum.remaining)}</div></div>
+            <div class="p-2.5 bg-slate-50 rounded-lg border"><div class="text-slate-500">Total Absent Days</div><div class="font-bold text-amber-600">${absInfo.totalAbsent} days</div></div>
+          </div>
+
+          <div>
+            <h5 class="text-xs font-bold uppercase text-slate-500 mb-2">Fee Payment History</h5>
+            <div class="border rounded-lg overflow-hidden">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100"><tr><th class="p-2">Receipt</th><th class="p-2">Month</th><th class="p-2">Amount</th><th class="p-2">Date</th><th class="p-2">Method</th><th class="p-2"></th></tr></thead>
+                <tbody class="divide-y">
+                  ${payments.length ? payments.map(p => `
+                    <tr>
+                      <td class="p-2 font-mono">${esc(p.receiptNo)}</td>
+                      <td class="p-2">${esc(p.month)}</td>
+                      <td class="p-2 font-bold text-emerald-600">${fmtMoney(p.amount)}</td>
+                      <td class="p-2">${esc(p.date)}</td>
+                      <td class="p-2">${esc(p.method)}</td>
+                      <td class="p-2 text-right"><button onclick="printFeeReceipt('${p.id}')" class="text-brand-blue hover:underline font-semibold">Receipt</button></td>
+                    </tr>`).join('') : `<tr><td colspan="6" class="p-3 text-center text-slate-400">No payments recorded yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('Student Profile', html);
+    }
+
+    // ==================== 11. FEE MANAGEMENT & ACCOUNTS ====================
+    function switchFeeTab(tab) {
+      currentFeeTab = tab;
+      document.querySelectorAll('.fee-tab-btn').forEach(btn => {
+        const active = btn.dataset.feetab === tab;
+        btn.className = active
+          ? 'fee-tab-btn px-3 py-1.5 rounded-lg font-semibold bg-brand-blue text-white'
+          : 'fee-tab-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100';
+      });
+      renderFeesView();
+    }
+
+    function renderFeesView() {
+      const month = document.getElementById('fee-filter-month').value || currentMonthStr();
+      const cls = document.getElementById('fee-filter-class').value;
+      const statusFilter = document.getElementById('fee-filter-status').value;
+      const q = document.getElementById('fee-search').value.trim().toLowerCase();
+
+      const activeStudents = DB.students.filter(s => s.status === 'Active');
+      let sumReceived = 0, sumPending = 0, sumDiscount = 0, sumNet = 0;
+
+      const enriched = activeStudents.map(s => {
+        const f = getStudentFeeSummary(s, month);
+        sumReceived += f.paid;
+        sumPending += f.remaining;
+        sumDiscount += f.discount;
+        sumNet += f.netPayable;
+        return { student: s, ...f };
+      });
+
+      const rate = sumNet ? Math.round((sumReceived / sumNet) * 100) : 100;
+      document.getElementById('fee-summary-cards').innerHTML = [
+        { lbl: `Fees Received (${month})`, val: fmtMoney(sumReceived), cls: 'border-emerald-500 text-emerald-600' },
+        { lbl: `Pending Fees (${month})`, val: fmtMoney(sumPending), cls: 'border-red-500 text-red-600' },
+        { lbl: 'Total Discounts / Concessions', val: fmtMoney(sumDiscount), cls: 'border-brand-orange text-brand-orange' },
+        { lbl: 'Collection Progress', val: `${rate}%`, cls: 'border-brand-blue text-brand-blue' }
+      ].map(c => `
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border-l-4 ${c.cls}">
+          <div class="text-[11px] font-semibold text-slate-500">${esc(c.lbl)}</div>
+          <div class="text-lg font-extrabold mt-0.5">${esc(c.val)}</div>
+        </div>
+      `).join('');
+
+      const filtered = enriched.filter(r => {
+        if (cls && r.student.className !== cls) return false;
+        if (statusFilter && r.status !== statusFilter) return false;
+        if (q && !(r.student.fullName.toLowerCase().includes(q) || r.student.admissionNo.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const box = document.getElementById('fee-tab-content');
+
+      if (currentFeeTab === 'ledger') {
+        box.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-brand-blue text-white uppercase">
+                <tr>
+                  <th class="p-3">Student</th><th class="p-3">Class</th><th class="p-3">Monthly Fee</th><th class="p-3">Discount</th>
+                  <th class="p-3">Paid</th><th class="p-3">Remaining</th><th class="p-3">Last Paid</th><th class="p-3">Status</th><th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.length ? filtered.map(r => {
+                  const stBadge = r.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' : (r.status === 'Partial' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700');
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="p-3"><div class="font-bold text-slate-800">${esc(r.student.fullName)}</div><div class="text-[11px] text-slate-400">${esc(r.student.admissionNo)}</div></td>
+                    <td class="p-3">${esc(r.student.className)}-${esc(r.student.section)}</td>
+                    <td class="p-3">${fmtMoney(r.gross)}</td>
+                    <td class="p-3 text-emerald-600">${fmtMoney(r.discount)} ${r.student.discountType ? `<div class="text-[10px] text-slate-400">${esc(r.student.discountType)}</div>` : ''}</td>
+                    <td class="p-3 font-bold text-brand-blue">${fmtMoney(r.paid)}</td>
+                    <td class="p-3 font-bold ${r.remaining > 0 ? 'text-red-600' : 'text-slate-400'}">${fmtMoney(r.remaining)}</td>
+                    <td class="p-3 text-slate-500">${esc(r.lastDate)}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stBadge}">${r.status}</span></td>
+                    <td class="p-3 text-right whitespace-nowrap space-x-1">
+                      ${r.remaining > 0 ? `<button onclick="openFeePaymentModal('${r.student.id}')" class="px-2 py-1 rounded bg-brand-orange text-white font-semibold hover:bg-brand-orangeDark">Pay</button>` : ''}
+                      <button onclick="openDiscountModal('${r.student.id}')" title="Discount" class="px-2 py-1 rounded bg-blue-50 text-brand-blue hover:bg-blue-100"><i class="fa-solid fa-percent"></i></button>
+                      <button onclick="openStudentProfile('${r.student.id}')" title="History & Receipts" class="px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-receipt"></i></button>
+                    </td>
+                  </tr>`;
+                }).join('') : `<tr><td colspan="9" class="p-6 text-center text-slate-400">No fee records found.</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (currentFeeTab === 'rep-received') {
+        const pays = DB.feePayments.filter(p => p.month === month && (!cls || DB.students.find(s => s.id === p.studentId)?.className === cls));
+        box.innerHTML = buildFeeReportTable('Report 1: Total Fees Received (' + month + ')', ['Receipt #', 'Student', 'Class', 'Date', 'Method', 'Amount'],
+          pays.map(p => {
+            const s = DB.students.find(x => x.id === p.studentId);
+            return [p.receiptNo, s ? s.fullName : p.studentId, s ? s.className : '-', p.date, p.method, fmtMoney(p.amount)];
+          }), 'Total Collected: ' + fmtMoney(pays.reduce((a, b) => a + b.amount, 0)));
+      } else if (currentFeeTab === 'rep-pending') {
+        const rows = filtered.filter(r => r.remaining > 0);
+        box.innerHTML = buildFeeReportTable('Report 2: Total Pending Fees (' + month + ')', ['Adm #', 'Student', 'Class', 'Net Fee', 'Paid', 'Remaining'],
+          rows.map(r => [r.student.admissionNo, r.student.fullName, r.student.className, fmtMoney(r.netPayable), fmtMoney(r.paid), fmtMoney(r.remaining)]),
+          'Total Pending: ' + fmtMoney(rows.reduce((a, b) => a + b.remaining, 0)));
+      } else if (currentFeeTab === 'rep-discounts') {
+        const rows = filtered.filter(r => r.discount > 0);
+        box.innerHTML = buildFeeReportTable('Report 3: Total Discounted Fees & Scholarships', ['Adm #', 'Student', 'Class', 'Gross Fee', 'Discount', 'Type / Note'],
+          rows.map(r => [r.student.admissionNo, r.student.fullName, r.student.className, fmtMoney(r.gross), fmtMoney(r.discount), `${r.student.discountType || ''} ${r.student.discountNote || ''}`]),
+          'Total Monthly Discounts: ' + fmtMoney(rows.reduce((a, b) => a + b.discount, 0)));
+      } else if (currentFeeTab === 'rep-unpaid') {
+        const rows = filtered.filter(r => r.status === 'Unpaid' || r.status === 'Partial');
+        box.innerHTML = buildFeeReportTable('Report 4: Students with Unpaid / Partial Fees (' + month + ')', ['Student', 'Father Name', 'Class', 'Parent Contact', 'Status', 'Balance Due'],
+          rows.map(r => [r.student.fullName, r.student.fatherName, r.student.className, r.student.contact, r.status, fmtMoney(r.remaining)]),
+          `Unpaid Count: ${rows.length} Students`);
+      } else if (currentFeeTab === 'rep-monthly') {
+        const months = [...new Set(DB.feePayments.map(p => p.month))].sort().reverse();
+        box.innerHTML = buildFeeReportTable('Report 5: Monthly Income Report', ['Month', 'Transactions', 'Total Income'],
+          months.map(m => {
+            const list = DB.feePayments.filter(p => p.month === m);
+            return [m, list.length, fmtMoney(list.reduce((a, b) => a + b.amount, 0))];
+          }), 'All-Time Collected: ' + fmtMoney(DB.feePayments.reduce((a, b) => a + b.amount, 0)));
+      } else if (currentFeeTab === 'rep-classwise') {
+        const activeClasses = CLASSES_LIST.filter(c => activeStudents.some(s => s.className === c));
+        box.innerHTML = buildFeeReportTable('Report 6: Class-Wise Fee Collection (' + month + ')', ['Class', 'Students', 'Expected Net', 'Collected', 'Pending'],
+          activeClasses.map(c => {
+            const grp = activeStudents.filter(s => s.className === c).map(s => getStudentFeeSummary(s, month));
+            const exp = grp.reduce((a, b) => a + b.netPayable, 0);
+            const col = grp.reduce((a, b) => a + b.paid, 0);
+            const pen = grp.reduce((a, b) => a + b.remaining, 0);
+            return [c, grp.length, fmtMoney(exp), fmtMoney(col), fmtMoney(pen)];
+          }), '');
+      }
+    }
+
+    function buildFeeReportTable(title, headers, rows, footerNote) {
+      return `
+        <div class="p-4 border-b flex items-center justify-between bg-slate-50">
+          <h4 class="font-bold text-brand-blue text-sm">${esc(title)}</h4>
+          <span class="text-xs font-bold text-brand-orangeDark">${esc(footerNote)}</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-brand-blue text-white uppercase"><tr>${headers.map(h => `<th class="p-3">${esc(h)}</th>`).join('')}</tr></thead>
+            <tbody class="divide-y">${rows.length ? rows.map(r => `<tr class="hover:bg-slate-50">${r.map(c => `<td class="p-3">${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="p-5 text-center text-slate-400">No records</td></tr>`}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function openFeePaymentModal(preStudentId = '') {
+      const m = document.getElementById('fee-filter-month').value || currentMonthStr();
+      const opts = DB.students.filter(s => s.status === 'Active').map(s =>
+        `<option value="${s.id}" ${s.id === preStudentId ? 'selected' : ''}>${esc(s.fullName)} (${esc(s.className)} - ${esc(s.admissionNo)})</option>`).join('');
+
+      openModal('Record Monthly Fee Payment', `
+        <form id="fee-pay-form" class="space-y-3">
+          <div><label class="text-xs font-semibold text-slate-600">Select Student *</label>
+            <select id="fp-student" onchange="updatePayCalc()" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">${opts}</select></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Fee Month *</label>
+              <input id="fp-month" type="month" value="${m}" onchange="updatePayCalc()" required class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Payment Date *</label>
+              <input id="fp-date" type="date" value="${todayStr()}" required class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+          </div>
+          <div id="fp-due-box" class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Amount Paid (${CURRENCY}) *</label>
+              <input id="fp-amount" type="number" min="1" required class="w-full mt-1 px-3 py-2 border rounded-lg text-xs font-bold" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Payment Method</label>
+              <select id="fp-method" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">
+                <option>Cash</option><option>Bank Transfer</option><option>JazzCash/EasyPaisa</option><option>Cheque</option>
+              </select></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Remarks / Notes</label>
+            <input id="fp-notes" placeholder="Optional payment note" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+          <div class="pt-3 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-orange text-white text-xs font-semibold">Save & Generate Receipt</button>
+          </div>
+        </form>
+      `);
+
+      window.updatePayCalc = () => {
+        const sid = document.getElementById('fp-student').value;
+        const mon = document.getElementById('fp-month').value;
+        const st = DB.students.find(x => x.id === sid);
+        if (!st) return;
+        const sum = getStudentFeeSummary(st, mon);
+        document.getElementById('fp-due-box').innerHTML = `
+          Monthly Fee: <strong>${fmtMoney(sum.gross)}</strong> | Discount: <strong>${fmtMoney(sum.discount)}</strong> |
+          Already Paid: <strong>${fmtMoney(sum.paid)}</strong> | <span class="text-red-600 font-bold">Remaining Due: ${fmtMoney(sum.remaining)}</span>`;
+        document.getElementById('fp-amount').value = sum.remaining > 0 ? sum.remaining : sum.netPayable;
+      };
+      updatePayCalc();
+
+      document.getElementById('fee-pay-form').onsubmit = e => {
+        e.preventDefault();
+        const pay = {
+          id: 'PAY-' + Date.now(),
+          receiptNo: 'RCP-' + (1000 + DB.feePayments.length + 1),
+          studentId: document.getElementById('fp-student').value,
+          month: document.getElementById('fp-month').value,
+          amount: Number(document.getElementById('fp-amount').value),
+          date: document.getElementById('fp-date').value,
+          method: document.getElementById('fp-method').value,
+          notes: document.getElementById('fp-notes').value.trim()
+        };
+        DB.feePayments.push(pay);
+        saveDatabase();
+        closeModal();
+        refreshCurrentView();
+        toast('Fee payment recorded! Receipt ' + pay.receiptNo, 'success');
+        printFeeReceipt(pay.id);
+      };
+    }
+
+    function openDiscountModal(preStudentId = '') {
+      const opts = DB.students.filter(s => s.status === 'Active').map(s =>
+        `<option value="${s.id}" ${s.id === preStudentId ? 'selected' : ''}>${esc(s.fullName)} (${esc(s.className)})</option>`).join('');
+      openModal('Manage Fee Discount / Scholarship', `
+        <form id="disc-form" class="space-y-3">
+          <div><label class="text-xs font-semibold text-slate-600">Select Student *</label>
+            <select id="df-student" onchange="loadStudentDisc()" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">${opts}</select></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Concession Type</label>
+              <select id="df-type" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">
+                <option value="">None</option><option>Merit Scholarship</option><option>Sibling Concession</option><option>Financial Aid</option><option>Staff Child</option>
+              </select></div>
+            <div><label class="text-xs font-semibold text-slate-600">Monthly Discount (${CURRENCY})</label>
+              <input id="df-amount" type="number" min="0" required class="w-full mt-1 px-3 py-2 border rounded-lg text-xs font-bold" /></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Reason / Approval Note</label>
+            <input id="df-note" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+          <div class="pt-3 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-blue text-white text-xs font-semibold">Save Discount</button>
+          </div>
+        </form>
+      `);
+      window.loadStudentDisc = () => {
+        const st = DB.students.find(x => x.id === document.getElementById('df-student').value);
+        if (!st) return;
+        document.getElementById('df-type').value = st.discountType || '';
+        document.getElementById('df-amount').value = st.discountAmount || 0;
+        document.getElementById('df-note').value = st.discountNote || '';
+      };
+      loadStudentDisc();
+      document.getElementById('disc-form').onsubmit = e => {
+        e.preventDefault();
+        const st = DB.students.find(x => x.id === document.getElementById('df-student').value);
+        if (!st) return;
+        st.discountType = document.getElementById('df-type').value;
+        st.discountAmount = Number(document.getElementById('df-amount').value) || 0;
+        st.discountNote = document.getElementById('df-note').value.trim();
+        saveDatabase();
+        closeModal();
+        refreshCurrentView();
+        toast('Fee discount/scholarship updated!', 'success');
+      };
+    }
+
+    // ==================== 12. STUDENT ATTENDANCE & LONG-TERM ABSENCE ====================
+    let tempStudentAtt = {};
+    function renderStudentAttendance() {
+      const dt = document.getElementById('att-date').value || todayStr();
+      const cls = document.getElementById('att-class').value;
+      const sec = document.getElementById('att-section').value;
+
+      const students = getScopedStudents().filter(s => s.status === 'Active' && (!cls || s.className === cls) && (!sec || s.section === sec));
+      const saved = DB.studentAttendance[dt] || {};
+      tempStudentAtt = {};
+      students.forEach(s => { tempStudentAtt[s.id] = saved[s.id] || 'Present'; });
+
+      drawStudentAttTable(students);
+    }
+
+    function drawStudentAttTable(students) {
+      const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0 };
+      Object.values(tempStudentAtt).forEach(v => { if (counts[v] !== undefined) counts[v]++; });
+      document.getElementById('att-summary-strip').innerHTML = [
+        { k: 'Present', c: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        { k: 'Absent', c: 'bg-red-50 text-red-700 border-red-200' },
+        { k: 'Late', c: 'bg-amber-50 text-amber-700 border-amber-200' },
+        { k: 'Leave', c: 'bg-blue-50 text-blue-700 border-blue-200' }
+      ].map(x => `<div class="p-2.5 rounded-xl border ${x.c} flex justify-between items-center text-xs font-bold"><span>${x.k}</span><span class="text-base">${counts[x.k]}</span></div>`).join('');
+
+      const tbody = document.getElementById('att-tbody');
+      tbody.innerHTML = students.length ? students.map(s => {
+        const cur = tempStudentAtt[s.id] || 'Present';
+        const btn = (st, clr) => `<button type="button" onclick="setStuAtt('${s.id}','${st}')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold border transition ${cur === st ? clr : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${st}</button>`;
+        const absInfo = analyzeStudentAbsence(s);
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono">${esc(s.rollNo)}</td>
+          <td class="p-3 font-bold text-slate-800">${esc(s.fullName)}</td>
+          <td class="p-3">${esc(s.fatherName)}</td>
+          <td class="p-3">${esc(s.className)}-${esc(s.section)}</td>
+          <td class="p-3 text-center space-x-1 whitespace-nowrap">
+            ${btn('Present', 'bg-emerald-600 text-white border-emerald-600')}
+            ${btn('Absent', 'bg-red-600 text-white border-red-600')}
+            ${btn('Late', 'bg-amber-500 text-white border-amber-500')}
+            ${btn('Leave', 'bg-blue-600 text-white border-blue-600')}
+          </td>
+          <td class="p-3 text-[11px] text-slate-500">${absInfo.totalAbsent} total absents</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">No active students in this class/section.</td></tr>`;
+    }
+
+    function setStuAtt(sid, st) {
+      tempStudentAtt[sid] = st;
+      const cls = document.getElementById('att-class').value;
+      const sec = document.getElementById('att-section').value;
+      const students = getScopedStudents().filter(s => s.status === 'Active' && (!cls || s.className === cls) && (!sec || s.section === sec));
+      drawStudentAttTable(students);
+    }
+
+    function markAllStudents(st) {
+      Object.keys(tempStudentAtt).forEach(id => tempStudentAtt[id] = st);
+      const cls = document.getElementById('att-class').value;
+      const sec = document.getElementById('att-section').value;
+      const students = getScopedStudents().filter(s => s.status === 'Active' && (!cls || s.className === cls) && (!sec || s.section === sec));
+      drawStudentAttTable(students);
+    }
+
+    function saveStudentAttendance() {
+      const dt = document.getElementById('att-date').value || todayStr();
+      if (!DB.studentAttendance[dt]) DB.studentAttendance[dt] = {};
+      Object.assign(DB.studentAttendance[dt], tempStudentAtt);
+      saveDatabase();
+      updateNotificationsAndBadges();
+      toast(`Attendance saved for ${dt}!`, 'success');
+    }
+
+    // Long-Term Absence Monitoring
+    function renderLongTermAbsence() {
+      const all = getLongTermAbsentStudents();
+      const c3 = all.filter(a => a.categories.includes('3+'));
+      const c7 = all.filter(a => a.categories.includes('7+'));
+      const c15 = all.filter(a => a.categories.includes('15+'));
+      const cFreq = all.filter(a => a.categories.includes('frequent'));
+
+      const cards = [
+        { id: 'all', lbl: 'All Flagged Students', cnt: all.length, cls: 'border-brand-blue' },
+        { id: '3+', lbl: '3+ Consecutive Days', cnt: c3.length, cls: 'border-amber-500' },
+        { id: '7+', lbl: '7+ Consecutive Days', cnt: c7.length, cls: 'border-orange-600' },
+        { id: '15+', lbl: '15+ Days / Critical', cnt: c15.length, cls: 'border-red-600' }
+      ];
+      document.getElementById('lta-category-cards').innerHTML = cards.map(c => `
+        <button onclick="currentLTAFilter='${c.id}';renderLongTermAbsence()"
+          class="text-left bg-white p-3.5 rounded-xl shadow-sm border-l-4 ${c.cls} ${currentLTAFilter === c.id ? 'ring-2 ring-brand-orange' : ''}">
+          <div class="text-[11px] font-semibold text-slate-500">${c.lbl}</div>
+          <div class="text-xl font-extrabold text-slate-800 mt-0.5">${c.cnt}</div>
+        </button>`).join('');
+
+      const list = currentLTAFilter === 'all' ? all : all.filter(a => a.categories.includes(currentLTAFilter));
+      document.getElementById('lta-tbody').innerHTML = list.length ? list.map(a => {
+        const level = a.consecutiveAbsent >= 15 ? '<span class="px-2 py-0.5 rounded-full bg-red-600 text-white font-bold">15+ Days Critical</span>'
+          : a.consecutiveAbsent >= 7 ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-bold">7+ Consecutive</span>'
+          : a.consecutiveAbsent >= 3 ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">3+ Consecutive</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">Frequent Absences</span>';
+
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-slate-800">${esc(a.student.fullName)}<div class="text-[11px] text-slate-400">${esc(a.student.admissionNo)}</div></td>
+          <td class="p-3">${esc(a.student.fatherName)}</td>
+          <td class="p-3">${esc(a.student.className)}-${esc(a.student.section)}</td>
+          <td class="p-3 font-semibold text-brand-blue"><a href="tel:${esc(a.student.contact)}" class="hover:underline"><i class="fa-solid fa-phone mr-1"></i>${esc(a.student.contact)}</a></td>
+          <td class="p-3">${esc(a.lastAttendanceDate)}</td>
+          <td class="p-3"><strong>${a.consecutiveAbsent}</strong> consec / <strong>${a.totalAbsent}</strong> total</td>
+          <td class="p-3">${level}</td>
+          <td class="p-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="openFollowUpModal('${a.student.id}')" class="px-2.5 py-1 rounded bg-brand-orange text-white font-semibold hover:bg-brand-orangeDark">Follow-up / Update</button>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="8" class="p-6 text-center text-slate-400">No students in this absence category.</td></tr>`;
+    }
+
+    function openFollowUpModal(studentId) {
+      const s = DB.students.find(x => x.id === studentId);
+      if (!s) return;
+      const logs = (DB.contactLogs || []).filter(l => l.studentId === studentId).slice(-5).reverse();
+      openModal('Parent Contact & Status Update — ' + s.fullName, `
+        <form id="followup-form" class="space-y-3">
+          <div class="p-3 rounded-lg bg-orange-50 border border-orange-200 text-xs">
+            <div>Father: <strong>${esc(s.fatherName)}</strong> | Phone: <strong class="text-brand-blue">${esc(s.contact)}</strong></div>
+            <div class="mt-2 flex gap-2">
+              <a href="tel:${esc(s.contact)}" class="px-2.5 py-1 rounded bg-brand-blue text-white font-semibold"><i class="fa-solid fa-phone mr-1"></i> Call Parent</a>
+              <a target="_blank" href="https://wa.me/92${esc(s.contact.replace(/[^0-9]/g, '').replace(/^0/, ''))}" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Update Today's Attendance (${todayStr()})</label>
+              <select id="fu-att" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">
+                <option value="">Keep Unchanged</option><option value="Leave">Mark Approved Leave</option><option value="Present">Mark Present</option><option value="Absent">Keep Absent</option>
+              </select></div>
+            <div><label class="text-xs font-semibold text-slate-600">Student Enrollment Status</label>
+              <select id="fu-status" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">
+                <option ${s.status === 'Active' ? 'selected' : ''}>Active</option>
+                <option ${s.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+                <option ${s.status === 'Withdrawn' ? 'selected' : ''}>Withdrawn</option>
+              </select></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Parent Response / Contact Note</label>
+            <textarea id="fu-note" rows="2" placeholder="e.g., Called father, student has fever, approved 3-day leave..." class="w-full mt-1 px-3 py-2 border rounded-lg text-xs"></textarea></div>
+          ${logs.length ? `<div class="text-[11px] bg-slate-50 p-2 rounded border space-y-1"><div class="font-bold text-slate-600">Previous Follow-up Logs:</div>${logs.map(l => `<div>• <strong>${esc(l.date)}:</strong> ${esc(l.note)}</div>`).join('')}</div>` : ''}
+          <div class="pt-3 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-orange text-white text-xs font-semibold">Save Update</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('followup-form').onsubmit = e => {
+        e.preventDefault();
+        const att = document.getElementById('fu-att').value;
+        const st = document.getElementById('fu-status').value;
+        const note = document.getElementById('fu-note').value.trim();
+        if (att) {
+          const dt = todayStr();
+          if (!DB.studentAttendance[dt]) DB.studentAttendance[dt] = {};
+          DB.studentAttendance[dt][studentId] = att;
+        }
+        s.status = st;
+        if (note) {
+          DB.contactLogs.push({ id: Date.now(), studentId, date: todayStr(), note, by: currentUser.name });
+        }
+        saveDatabase();
+        closeModal();
+        refreshCurrentView();
+        toast('Parent follow-up & status updated!', 'success');
+      };
+    }
+
+    // ==================== 13. TEACHER & STAFF MANAGEMENT ====================
+    function renderTeachers() {
+      const q = document.getElementById('tch-search').value.trim().toLowerCase();
+      const st = document.getElementById('tch-filter-status').value;
+      const rows = DB.teachers.filter(t => {
+        if (st && t.status !== st) return false;
+        if (q && !(t.name.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q) || t.contact.includes(q))) return false;
+        return true;
+      });
+      document.getElementById('teachers-tbody').innerHTML = rows.length ? rows.map(t => {
+        const badge = t.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : (t.status === 'On Leave' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700');
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3"><div class="flex items-center gap-2.5">${getAvatar(t.photo, t.name)}<div class="font-bold text-slate-800">${esc(t.name)}</div></div></td>
+          <td class="p-3">${esc(t.fatherName)}</td>
+          <td class="p-3"><div>${esc(t.contact)}</div><div class="text-[11px] text-slate-400">${esc(t.email)}</div></td>
+          <td class="p-3"><div class="font-semibold text-brand-blue">${esc(t.subject)}</div><div class="text-[11px] text-slate-500">${esc((t.assignedClasses || []).join(', '))}</div></td>
+          <td class="p-3">${esc(t.joiningDate)}</td>
+          <td class="p-3 font-bold">${fmtMoney(t.monthlySalary)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${esc(t.status)}</span></td>
+          <td class="p-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="openTeacherHistory('${t.id}')" title="Attendance History" class="p-1.5 rounded bg-blue-50 text-brand-blue hover:bg-blue-100"><i class="fa-solid fa-calendar-days"></i></button>
+            <button onclick="openTeacherModal('${t.id}')" title="Edit" class="p-1.5 rounded bg-orange-50 text-brand-orangeDark hover:bg-orange-100"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteTeacher('${t.id}')" title="Delete" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="8" class="p-6 text-center text-slate-400">No teachers found.</td></tr>`;
+    }
+
+    function openTeacherModal(id = null) {
+      const t = id ? DB.teachers.find(x => x.id === id) : null;
+      openModal(t ? 'Edit Teacher Profile' : 'Add New Teacher', `
+        <form id="teacher-form" class="space-y-3">
+          <input type="hidden" id="tf-id" value="${t ? esc(t.id) : ''}" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Teacher Name *</label>
+              <input id="tf-name" required value="${t ? esc(t.name) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Father's Name *</label>
+              <input id="tf-father" required value="${t ? esc(t.fatherName) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Contact Number *</label>
+              <input id="tf-contact" required value="${t ? esc(t.contact) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Email Address</label>
+              <input id="tf-email" type="email" value="${t ? esc(t.email) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Subject *</label>
+              <input id="tf-subject" required value="${t ? esc(t.subject) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Joining Date</label>
+              <input id="tf-join" type="date" value="${t ? esc(t.joiningDate) : todayStr()}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Monthly Salary (${CURRENCY}) *</label>
+              <input id="tf-salary" type="number" min="0" required value="${t ? t.monthlySalary : 40000}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Employment Status</label>
+              <select id="tf-status" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">
+                <option ${t?.status === 'Active' ? 'selected' : ''}>Active</option>
+                <option ${t?.status === 'On Leave' ? 'selected' : ''}>On Leave</option>
+                <option ${t?.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+              </select></div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Assigned Classes</label>
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 mt-1 p-2 border rounded-lg bg-slate-50">
+              ${CLASSES_LIST.map(c => `<label class="flex items-center gap-1.5 text-xs"><input type="checkbox" name="tf-classes" value="${c}" ${t?.assignedClasses?.includes(c) ? 'checked' : ''} /> ${c}</label>`).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Photograph</label>
+            <div class="flex items-center gap-3 mt-1">
+              <img id="tf-photo-preview" src="${t?.photo || ''}" class="${t?.photo ? '' : 'hidden'} w-12 h-12 rounded-lg object-cover border" />
+              <input type="file" accept="image/*" onchange="previewPhotoInput(event, 'tf-photo-preview', 'tf-photo-data')" class="text-xs" />
+              <input type="hidden" id="tf-photo-data" value="${t?.photo || ''}" />
+            </div>
+          </div>
+          <div class="pt-3 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-orange text-white text-xs font-semibold">${t ? 'Update Teacher' : 'Save Teacher'}</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('teacher-form').onsubmit = e => {
+        e.preventDefault();
+        const tid = document.getElementById('tf-id').value;
+        const assignedClasses = [...document.querySelectorAll('input[name="tf-classes"]:checked')].map(el => el.value);
+        const data = {
+          id: tid || 'TCH-' + Date.now(),
+          name: document.getElementById('tf-name').value.trim(),
+          fatherName: document.getElementById('tf-father').value.trim(),
+          contact: document.getElementById('tf-contact').value.trim(),
+          email: document.getElementById('tf-email').value.trim(),
+          subject: document.getElementById('tf-subject').value.trim(),
+          assignedClasses,
+          joiningDate: document.getElementById('tf-join').value,
+          monthlySalary: Number(document.getElementById('tf-salary').value) || 0,
+          photo: document.getElementById('tf-photo-data').value,
+          status: document.getElementById('tf-status').value
+        };
+        if (tid) {
+          const i = DB.teachers.findIndex(x => x.id === tid);
+          if (i > -1) DB.teachers[i] = data;
+          toast('Teacher updated!', 'success');
+        } else {
+          DB.teachers.push(data);
+          toast('Teacher added!', 'success');
+        }
+        saveDatabase();
+        closeModal();
+        refreshCurrentView();
+      };
+    }
+
+    function deleteTeacher(id) {
+      const t = DB.teachers.find(x => x.id === id);
+      if (!t) return;
+      confirmAction('Delete Teacher', `Are you sure you want to remove "${t.name}" from staff records?`, () => {
+        DB.teachers = DB.teachers.filter(x => x.id !== id);
+        saveDatabase();
+        toast('Teacher record removed.', 'info');
+        refreshCurrentView();
+      });
+    }
+
+    // ==================== 14. TEACHER ATTENDANCE ====================
+    let tempTeacherAtt = {};
+    function renderTeacherAttendance() {
+      const dt = document.getElementById('tatt-date').value || todayStr();
+      const saved = DB.teacherAttendance[dt] || {};
+      const activeTeachers = DB.teachers.filter(t => t.status !== 'Inactive');
+      tempTeacherAtt = {};
+      activeTeachers.forEach(t => {
+        tempTeacherAtt[t.id] = saved[t.id] ? { ...saved[t.id] } : { status: 'Present', checkIn: '08:00', checkOut: '14:00' };
+      });
+      drawTeacherAttTable(activeTeachers);
+    }
+
+    function drawTeacherAttTable(teachers) {
+      const c = { Present: 0, Absent: 0, Late: 0, Leave: 0 };
+      Object.values(tempTeacherAtt).forEach(x => { if (c[x.status] !== undefined) c[x.status]++; });
+      document.getElementById('tatt-summary').innerHTML = [
+        { k: 'Present', cls: 'bg-emerald-50 text-emerald-700' },
+        { k: 'Absent', cls: 'bg-red-50 text-red-700' },
+        { k: 'Late', cls: 'bg-amber-50 text-amber-700' },
+        { k: 'Leave', cls: 'bg-blue-50 text-blue-700' }
+      ].map(i => `<div class="px-3 py-2 rounded-lg ${i.cls} flex justify-between items-center text-xs font-bold"><span>${i.k}</span><span>${c[i.k]}</span></div>`).join('');
+
+      document.getElementById('tatt-tbody').innerHTML = teachers.map(t => {
+        const rec = tempTeacherAtt[t.id];
+        const btn = (st, clr) => `<button type="button" onclick="setTchAtt('${t.id}','${st}')" class="px-2 py-1 rounded text-[11px] font-semibold border ${rec.status === st ? clr : 'bg-white text-slate-600 border-slate-200'}">${st}</button>`;
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-slate-800">${esc(t.name)}</td>
+          <td class="p-3">${esc(t.subject)}</td>
+          <td class="p-3 text-center space-x-1 whitespace-nowrap">
+            ${btn('Present', 'bg-emerald-600 text-white border-emerald-600')}
+            ${btn('Absent', 'bg-red-600 text-white border-red-600')}
+            ${btn('Late', 'bg-amber-500 text-white border-amber-500')}
+            ${btn('Leave', 'bg-blue-600 text-white border-blue-600')}
+          </td>
+          <td class="p-3"><input type="time" value="${esc(rec.checkIn)}" onchange="tempTeacherAtt['${t.id}'].checkIn=this.value" class="px-2 py-1 border rounded text-xs" /></td>
+          <td class="p-3"><input type="time" value="${esc(rec.checkOut)}" onchange="tempTeacherAtt['${t.id}'].checkOut=this.value" class="px-2 py-1 border rounded text-xs" /></td>
+          <td class="p-3 text-right"><button onclick="openTeacherHistory('${t.id}')" class="text-brand-blue hover:underline font-semibold">View History</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function setTchAtt(id, st) {
+      tempTeacherAtt[id].status = st;
+      drawTeacherAttTable(DB.teachers.filter(t => t.status !== 'Inactive'));
+    }
+    function markAllTeachersPresent() {
+      Object.values(tempTeacherAtt).forEach(r => r.status = 'Present');
+      drawTeacherAttTable(DB.teachers.filter(t => t.status !== 'Inactive'));
+    }
+    function saveTeacherAttendance() {
+      const dt = document.getElementById('tatt-date').value || todayStr();
+      DB.teacherAttendance[dt] = tempTeacherAtt;
+      saveDatabase();
+      toast(`Teacher attendance saved for ${dt}!`, 'success');
+    }
+
+    function openTeacherHistory(tid) {
+      const t = DB.teachers.find(x => x.id === tid);
+      if (!t) return;
+      const dates = Object.keys(DB.teacherAttendance).sort().reverse();
+      const rows = dates.map(d => ({ dt: d, ...DB.teacherAttendance[d][tid] })).filter(r => r.status);
+      openModal(`Attendance History — ${t.name}`, `
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100"><tr><th class="p-2.5">Date</th><th class="p-2.5">Status</th><th class="p-2.5">Check-In</th><th class="p-2.5">Check-Out</th></tr></thead>
+            <tbody class="divide-y">${rows.length ? rows.map(r => `<tr><td class="p-2.5">${esc(r.dt)}</td><td class="p-2.5 font-semibold">${esc(r.status)}</td><td class="p-2.5">${esc(r.checkIn || '-')}</td><td class="p-2.5">${esc(r.checkOut || '-')}</td></tr>`).join('') : `<tr><td colspan="4" class="p-4 text-center text-slate-400">No attendance history yet.</td></tr>`}</tbody>
+          </table>
+        </div>
+      `);
+    }
+
+    // ==================== 15. REPORTS & ANALYTICS (PRINT / PDF / EXCEL) ====================
+    let lastReportData = { title: '', headers: [], rows: [], subtitle: '' };
+
+    function renderReports() {
+      const type = document.getElementById('rep-type').value;
+      const dt = document.getElementById('rep-date').value || todayStr();
+      const mon = document.getElementById('rep-month').value || currentMonthStr();
+      const cls = document.getElementById('rep-class').value;
+      const students = getScopedStudents().filter(s => !cls || s.className === cls);
+
+      let title = '', subtitle = '', headers = [], rows = [];
+
+      if (type === 'daily-stu-att') {
+        title = 'Daily Student Attendance Report';
+        subtitle = `Date: ${dt} ${cls ? '| Class: ' + cls : '| All Classes'}`;
+        headers = ['Adm #', 'Student Name', 'Father Name', 'Class', 'Status'];
+        const rec = DB.studentAttendance[dt] || {};
+        rows = students.filter(s => s.status === 'Active').map(s => [s.admissionNo, s.fullName, s.fatherName, `${s.className}-${s.section}`, rec[s.id] || 'Not Marked']);
+      } else if (type === 'monthly-stu-att') {
+        title = 'Monthly Student Attendance Report';
+        subtitle = `Month: ${mon} ${cls ? '| Class: ' + cls : ''}`;
+        headers = ['Adm #', 'Student Name', 'Class', 'Present', 'Absent', 'Late', 'Leave', 'Attendance %'];
+        const mDates = Object.keys(DB.studentAttendance).filter(d => d.startsWith(mon));
+        rows = students.filter(s => s.status === 'Active').map(s => {
+          let p = 0, a = 0, l = 0, lv = 0;
+          mDates.forEach(d => {
+            const st = DB.studentAttendance[d]?.[s.id];
+            if (st === 'Present') p++; else if (st === 'Absent') a++; else if (st === 'Late') l++; else if (st === 'Leave') lv++;
+          });
+          const tot = p + a + l + lv;
+          const pct = tot ? Math.round(((p + l) / tot) * 100) + '%' : '-';
+          return [s.admissionNo, s.fullName, `${s.className}-${s.section}`, p, a, l, lv, pct];
+        });
+      } else if (type === 'teacher-att') {
+        title = 'Teacher Attendance Report';
+        subtitle = `Month: ${mon}`;
+        headers = ['Teacher Name', 'Subject', 'Present Days', 'Absent Days', 'Late Days', 'Leave Days'];
+        const mDates = Object.keys(DB.teacherAttendance).filter(d => d.startsWith(mon));
+        rows = DB.teachers.map(t => {
+          let p = 0, a = 0, l = 0, lv = 0;
+          mDates.forEach(d => {
+            const st = DB.teacherAttendance[d]?.[t.id]?.status;
+            if (st === 'Present') p++; else if (st === 'Absent') a++; else if (st === 'Late') l++; else if (st === 'Leave') lv++;
+          });
+          return [t.name, t.subject, p, a, l, lv];
+        });
+      } else if (type === 'monthly-fee') {
+        title = 'Monthly Fee Collection Report';
+        subtitle = `Month: ${mon} ${cls ? '| Class: ' + cls : ''}`;
+        headers = ['Receipt #', 'Student Name', 'Class', 'Payment Date', 'Method', 'Amount'];
+        const pays = DB.feePayments.filter(p => p.month === mon && (!cls || DB.students.find(s => s.id === p.studentId)?.className === cls));
+        rows = pays.map(p => {
+          const s = DB.students.find(x => x.id === p.studentId);
+          return [p.receiptNo, s ? s.fullName : p.studentId, s ? s.className : '-', p.date, p.method, fmtMoney(p.amount)];
+        });
+      } else if (type === 'pending-fee') {
+        title = 'Pending Fee Report';
+        subtitle = `Month: ${mon} ${cls ? '| Class: ' + cls : ''}`;
+        headers = ['Adm #', 'Student Name', 'Father Name', 'Class', 'Contact', 'Net Fee', 'Paid', 'Pending'];
+        rows = students.filter(s => s.status === 'Active').map(s => ({ s, ...getStudentFeeSummary(s, mon) }))
+          .filter(x => x.remaining > 0)
+          .map(x => [x.s.admissionNo, x.s.fullName, x.s.fatherName, x.s.className, x.s.contact, fmtMoney(x.netPayable), fmtMoney(x.paid), fmtMoney(x.remaining)]);
+      } else if (type === 'admission') {
+        title = 'Student Admission Report';
+        subtitle = cls ? `Class: ${cls}` : 'All Admissions';
+        headers = ['Adm #', 'Student Name', 'Father Name', 'Class', 'Admission Date', 'Contact', 'Status'];
+        rows = students.map(s => [s.admissionNo, s.fullName, s.fatherName, `${s.className}-${s.section}`, s.admissionDate, s.contact, s.status]);
+      } else if (type === 'long-term-absent') {
+        title = 'Long-Term Absent Students Report';
+        subtitle = `Generated: ${todayStr()}`;
+        headers = ['Student Name', 'Father Name', 'Class', 'Parent Contact', 'Last Attended', 'Consecutive Abs', 'Total Abs'];
+        rows = getLongTermAbsentStudents().filter(a => !cls || a.student.className === cls)
+          .map(a => [a.student.fullName, a.student.fatherName, `${a.student.className}-${a.student.section}`, a.student.contact, a.lastAttendanceDate, a.consecutiveAbsent, a.totalAbsent]);
+      } else if (type === 'classwise-students') {
+        title = 'Class-Wise Student Report';
+        subtitle = `Active & Enrolled Students`;
+        headers = ['Class', 'Total Students', 'Active', 'Boys', 'Girls', 'Expected Monthly Fee'];
+        const clist = cls ? [cls] : CLASSES_LIST;
+        rows = clist.map(c => {
+          const grp = DB.students.filter(s => s.className === c);
+          if (!grp.length) return null;
+          return [c, grp.length, grp.filter(x => x.status === 'Active').length, grp.filter(x => x.gender === 'Male').length, grp.filter(x => x.gender === 'Female').length,
+            fmtMoney(grp.filter(x => x.status === 'Active').reduce((a, b) => a + Math.max(0, b.monthlyFee - (b.discountAmount || 0)), 0))];
+        }).filter(Boolean);
+      }
+
+      lastReportData = { title, subtitle, headers, rows };
+      const logo = DB.settings.schoolLogo || DEFAULT_LOGO_SVG;
+
+      document.getElementById('report-preview').innerHTML = `
+        <div class="flex items-center justify-between border-b-2 border-brand-blue pb-3 mb-4">
+          <div class="flex items-center gap-3">
+            <img src="${logo}" class="w-14 h-14 object-contain" />
+            <div>
+              <h3 class="text-lg font-extrabold text-brand-blue">Dar-Ul-Qalam School & Academy</h3>
+              <p class="text-sm font-bold text-brand-orangeDark">${esc(title)}</p>
+              <p class="text-xs text-slate-500">${esc(subtitle)}</p>
+            </div>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <div>Generated: <strong>${todayStr()}</strong></div>
+            <div>Total Rows: <strong>${rows.length}</strong></div>
+          </div>
+        </div>
+        <table class="w-full text-xs text-left border border-slate-200">
+          <thead class="bg-brand-blue text-white"><tr>${headers.map(h => `<th class="p-2.5 border border-blue-800">${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody class="divide-y">${rows.length ? rows.map(r => `<tr>${r.map(c => `<td class="p-2.5 border border-slate-200">${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="p-6 text-center text-slate-400">No records for selected parameters.</td></tr>`}</tbody>
+        </table>
+      `;
+    }
+
+    function printActiveReport() {
+      document.getElementById('print-area').innerHTML = document.getElementById('report-preview').innerHTML;
+      window.print();
+    }
+
+    function exportReportExcel() {
+      if (!window.XLSX) { toast('Excel library loading, please try again.', 'warning'); return; }
+      const wsData = [[DB.settings.schoolName], [lastReportData.title], [lastReportData.subtitle], [], lastReportData.headers, ...lastReportData.rows];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      XLSX.utils.book_append_sheet(wb, ws, 'Report');
+      XLSX.writeFile(wb, `${lastReportData.title.replace(/\s+/g, '_')}_${todayStr()}.xlsx`);
+      toast('Excel file exported!', 'success');
+    }
+
+    function exportReportPDF() {
+      if (!window.jspdf) { printActiveReport(); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: lastReportData.headers.length > 6 ? 'landscape' : 'portrait' });
+      doc.setFontSize(15);
+      doc.setTextColor(30, 58, 138);
+      doc.text('Dar-Ul-Qalam School & Academy', 14, 16);
+      doc.setFontSize(11);
+      doc.setTextColor(234, 88, 12);
+      doc.text(lastReportData.title, 14, 23);
+      doc.setFontSize(9);
+      doc.setTextColor(100);
+      doc.text(`${lastReportData.subtitle}   |   Generated: ${todayStr()}`, 14, 29);
+
+      doc.autoTable({
+        startY: 34,
+        head: [lastReportData.headers],
+        body: lastReportData.rows,
+        headStyles: { fillColor: [30, 58, 138] },
+        styles: { fontSize: 8 }
+      });
+      doc.save(`${lastReportData.title.replace(/\s+/g, '_')}_${todayStr()}.pdf`);
+      toast('PDF exported!', 'success');
+    }
+
+    // ==================== 16. PRINTABLES: RECEIPT, ADMISSION FORM, STUDENT LIST ====================
+    function printFeeReceipt(paymentId) {
+      const p = DB.feePayments.find(x => x.id === paymentId);
+      if (!p) return;
+      const s = DB.students.find(x => x.id === p.studentId);
+      if (!s) return;
+      const sum = getStudentFeeSummary(s, p.month);
+      const logo = DB.settings.schoolLogo || DEFAULT_LOGO_SVG;
+
+      document.getElementById('print-area').innerHTML = `
+        <div style="max-width:680px;margin:0 auto;border:2px solid #1e3a8a;padding:24px;border-radius:10px;font-family:sans-serif;">
+          <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #f97316;padding-bottom:12px;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="${logo}" style="width:64px;height:64px;object-fit:contain;" />
+              <div>
+                <h2 style="margin:0;color:#1e3a8a;font-size:20px;">Dar-Ul-Qalam School & Academy</h2>
+                <p style="margin:2px 0 0;color:#ea580c;font-weight:bold;font-size:12px;">OFFICIAL FEE PAYMENT RECEIPT</p>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:12px;">
+              <div><strong>Receipt #:</strong> ${esc(p.receiptNo)}</div>
+              <div><strong>Date:</strong> ${esc(p.date)}</div>
+              <div><strong>Fee Month:</strong> ${esc(p.month)}</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:16px;">
+            <div><strong>Student Name:</strong> ${esc(s.fullName)}</div>
+            <div><strong>Admission #:</strong> ${esc(s.admissionNo)}</div>
+            <div><strong>Father's Name:</strong> ${esc(s.fatherName)}</div>
+            <div><strong>Class / Section:</strong> ${esc(s.className)} - ${esc(s.section)}</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+            <tr style="background:#1e3a8a;color:#fff;"><th style="padding:8px;text-align:left;">Description</th><th style="padding:8px;text-align:right;">Amount</th></tr>
+            <tr><td style="padding:8px;border:1px solid #cbd5e1;">Monthly Tuition Fee</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:right;">${fmtMoney(sum.gross)}</td></tr>
+            <tr><td style="padding:8px;border:1px solid #cbd5e1;">Discount / Scholarship (${esc(s.discountType || 'None')})</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:right;">- ${fmtMoney(sum.discount)}</td></tr>
+            <tr><td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">This Payment (${esc(p.method)})</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;color:#059669;">${fmtMoney(p.amount)}</td></tr>
+            <tr><td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">Remaining Balance for ${esc(p.month)}</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;color:#dc2626;">${fmtMoney(sum.remaining)}</td></tr>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:32px;font-size:12px;color:#475569;">
+            <span>Note: ${esc(p.notes || 'Thank you for your payment.')}</span>
+            <span style="border-top:1px solid #334155;padding-top:4px;min-width:160px;text-align:center;">Accounts Officer Signature</span>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printAdmissionForm(studentId) {
+      const s = DB.students.find(x => x.id === studentId);
+      if (!s) return;
+      const logo = DB.settings.schoolLogo || DEFAULT_LOGO_SVG;
+      document.getElementById('print-area').innerHTML = `
+        <div style="max-width:750px;margin:0 auto;border:2px solid #1e3a8a;padding:28px;font-family:sans-serif;">
+          <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #f97316;padding-bottom:14px;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <img src="${logo}" style="width:72px;height:72px;object-fit:contain;" />
+              <div>
+                <h1 style="margin:0;color:#1e3a8a;font-size:22px;">Dar-Ul-Qalam School & Academy</h1>
+                <p style="margin:4px 0 0;color:#ea580c;font-weight:bold;font-size:13px;">STUDENT ADMISSION FORM</p>
+              </div>
+            </div>
+            ${s.photo ? `<img src="${s.photo}" style="width:82px;height:94px;object-fit:cover;border:1px solid #94a3b8;" />` : `<div style="width:82px;height:94px;border:1px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;">Photo</div>`}
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            ${[
+              ['Admission Number', s.admissionNo, 'Admission Date', s.admissionDate],
+              ['Student Full Name', s.fullName, "Father's Name", s.fatherName],
+              ['Class & Section', `${s.className} - ${s.section}`, 'Roll Number', s.rollNo],
+              ['Date of Birth', s.dob, 'Gender', s.gender],
+              ['Parent Contact', s.contact, 'Monthly Fee', fmtMoney(s.monthlyFee)],
+              ['Student Status', s.status, 'Discount/Concession', fmtMoney(s.discountAmount || 0)]
+            ].map(r => `<tr>
+              <td style="padding:9px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:bold;width:22%;">${r[0]}</td>
+              <td style="padding:9px;border:1px solid #cbd5e1;width:28%;">${esc(r[1])}</td>
+              <td style="padding:9px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:bold;width:22%;">${r[2]}</td>
+              <td style="padding:9px;border:1px solid #cbd5e1;width:28%;">${esc(r[3])}</td>
+            </tr>`).join('')}
+            <tr>
+              <td style="padding:9px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:bold;">Home Address</td>
+              <td colspan="3" style="padding:9px;border:1px solid #cbd5e1;">${esc(s.address)}</td>
+            </tr>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:60px;font-size:12px;">
+            <span style="border-top:1px solid #000;padding-top:5px;width:180px;text-align:center;">Parent / Guardian Signature</span>
+            <span style="border-top:1px solid #000;padding-top:5px;width:180px;text-align:center;">Principal Signature & Stamp</span>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printStudentList() {
+      document.getElementById('rep-type').value = 'admission';
+      renderReports();
+      printActiveReport();
+    }
+    function exportCurrentLTAReport() {
+      document.getElementById('rep-type').value = 'long-term-absent';
+      renderReports();
+      printActiveReport();
+    }
+
+    // ==================== 17. SETTINGS, USERS & BACKUPS ====================
+    function renderSettings() {
+      updateBackupInfoUI();
+      document.getElementById('users-tbody').innerHTML = DB.users.map(u => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-bold text-slate-800">${esc(u.name)}</td>
+          <td class="p-2.5">${esc(u.email)}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-100 text-brand-blue">${esc(u.role)}</span></td>
+          <td class="p-2.5 text-slate-500">${u.role === 'teacher' ? esc((u.assignedClasses || []).join(', ') || 'None') : 'All / N/A'}</td>
+          <td class="p-2.5 text-right space-x-1">
+            <button onclick="openUserModal('${u.id}')" class="p-1.5 rounded bg-orange-50 text-brand-orangeDark"><i class="fa-solid fa-pen"></i></button>
+            ${u.id !== currentUser.id ? `<button onclick="deleteUser('${u.id}')" class="p-1.5 rounded bg-red-50 text-red-600"><i class="fa-solid fa-trash"></i></button>` : ''}
+          </td>
+        </tr>`).join('');
+    }
+
+    function openUserModal(id = null) {
+      const u = id ? DB.users.find(x => x.id === id) : null;
+      openModal(u ? 'Edit Staff Account' : 'Create Staff Account', `
+        <form id="user-form" class="space-y-3">
+          <input type="hidden" id="uf-id" value="${u ? esc(u.id) : ''}" />
+          <div><label class="text-xs font-semibold text-slate-600">Full Name *</label>
+            <input id="uf-name" required value="${u ? esc(u.name) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Login Email *</label>
+              <input id="uf-email" type="email" required value="${u ? esc(u.email) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Password *</label>
+              <input id="uf-pass" required value="${u ? esc(u.passwordHash) : ''}" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs" /></div>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Role / Permission Level *</label>
+            <select id="uf-role" onchange="document.getElementById('uf-classes-wrap').classList.toggle('hidden', this.value!=='teacher')" class="w-full mt-1 px-3 py-2 border rounded-lg text-xs bg-white">
+              <option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin (Full System Access)</option>
+              <option value="teacher" ${u?.role === 'teacher' ? 'selected' : ''}>Teacher (Assigned Classes & Attendance)</option>
+              <option value="accounts" ${u?.role === 'accounts' ? 'selected' : ''}>Accounts Staff (Fees & Financial Reports)</option>
+            </select></div>
+          <div id="uf-classes-wrap" class="${u?.role === 'teacher' ? '' : 'hidden'}">
+            <label class="text-xs font-semibold text-slate-600">Assigned Classes (for Teacher access)</label>
+            <div class="grid grid-cols-3 gap-1.5 mt-1 p-2 border rounded-lg bg-slate-50">
+              ${CLASSES_LIST.map(c => `<label class="flex items-center gap-1.5 text-xs"><input type="checkbox" name="uf-classes" value="${c}" ${u?.assignedClasses?.includes(c) ? 'checked' : ''} /> ${c}</label>`).join('')}
+            </div>
+          </div>
+          <div class="pt-3 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-blue text-white text-xs font-semibold">Save Account</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('user-form').onsubmit = e => {
+        e.preventDefault();
+        const uid = document.getElementById('uf-id').value;
+        const assignedClasses = [...document.querySelectorAll('input[name="uf-classes"]:checked')].map(x => x.value);
+        const data = {
+          id: uid || 'USR-' + Date.now(),
+          name: document.getElementById('uf-name').value.trim(),
+          email: document.getElementById('uf-email').value.trim(),
+          passwordHash: document.getElementById('uf-pass').value,
+          role: document.getElementById('uf-role').value,
+          teacherId: u?.teacherId || '',
+          assignedClasses
+        };
+        if (uid) {
+          const i = DB.users.findIndex(x => x.id === uid);
+          if (i > -1) DB.users[i] = data;
+        } else {
+          DB.users.push(data);
+        }
+        saveDatabase();
+        closeModal();
+        renderSettings();
+        toast('User account saved!', 'success');
+      };
+    }
+
+    function deleteUser(id) {
+      confirmAction('Delete Staff Account', 'Remove this staff login account?', () => {
+        DB.users = DB.users.filter(u => u.id !== id);
+        saveDatabase();
+        renderSettings();
+        toast('Account deleted.', 'info');
+      });
+    }
+
+    function updateBackupInfoUI() {
+      const box = document.getElementById('backup-info-box');
+      if (!box || !DB) return;
+      const dt = DB.settings.lastBackupAt ? new Date(DB.settings.lastBackupAt).toLocaleString() : 'Just now';
+      box.innerHTML = `<strong>Last Auto-Save:</strong> ${esc(dt)}<br/><strong>Records:</strong> ${DB.students.length} Students, ${DB.teachers.length} Teachers, ${DB.feePayments.length} Fee Receipts`;
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `DarUlQalam_Backup_${todayStr()}.json`;
+      a.click();
+      toast('Full JSON backup downloaded!', 'success');
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.students || !parsed.users) throw new Error('Invalid backup structure');
+          DB = parsed;
+          saveDatabase();
+          applyLogoEverywhere();
+          refreshCurrentView();
+          toast('Backup restored successfully!', 'success');
+        } catch (err) {
+          toast('Invalid backup file: ' + err.message, 'error');
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function confirmResetDemo() {
+      confirmAction('Reset Demo Data', 'This will erase custom changes and restore the initial Dar-Ul-Qalam demo data. Continue?', () => {
+        DB = createSeedData();
+        saveDatabase();
+        applyLogoEverywhere();
+        refreshCurrentView();
+        toast('Demo data restored.', 'info');
+      });
+    }
+
+    // ==================== 18. MODAL & CONFIRMATION HELPERS ====================
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+    function confirmAction(title, msg, onConfirm) {
+      openModal(title, `
+        <div class="space-y-4">
+          <div class="flex items-start gap-3 text-red-600 bg-red-50 p-3 rounded-lg border border-red-200">
+            <i class="fa-solid fa-triangle-exclamation text-lg mt-0.5"></i>
+            <p class="text-xs text-slate-700">${esc(msg)}</p>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-100 text-xs font-semibold">Cancel</button>
+            <button id="confirm-yes-btn" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Yes, Confirm Delete</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('confirm-yes-btn').onclick = () => { closeModal(); onConfirm(); };
+    }
+
+    // ==================== 19. BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDatabase();
+      initFirebaseFromSaved();
+      const savedUser = sessionStorage.getItem('dq_session_user');
+      if (savedUser) {
+        try {
+          const parsed = JSON.parse(savedUser);
+          const fresh = DB.users.find(u => u.id === parsed.id);
+          if (fresh) { currentUser = fresh; enterApp(); }
+        } catch (e) {}
+      }
+    });
+  </script>
+</body>
+</html>
+```
+
+---
+
+### Enabling Multi-Device Real-Time Online Database Sync (Optional 2-Minute Setup)
+
+The application already saves permanently in your browser and supports 1-click JSON backups. To synchronize records in **real time across Android phones, tablets, and office computers**:
+
+1. Create a free project at **[Firebase Console](https://console.firebase.google.com/)**.
+2. Enable **Firestore Database** and register a **Web App** to copy your `firebaseConfig` JSON.
+3. Open **Settings & Cloud DB** inside **Dar-Ul-Qalam School & Academy** → paste your JSON config → click **Connect & Sync Cloud DB**.
+4. Apply these **Firestore Security Rules** in Firebase Console → *Firestore → Rules* to protect school data:
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /school_sms/{document=**} {
+      // Restrict access to authenticated Firebase users or authorized school tokens
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+```
+*(If you sign in without Firebase Auth enabled during initial testing, temporarily test with authenticated rules configured for your school's Firebase Auth users.)*
